@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HSC Geography Hub — Geography Skills and Things 2026–27</title>
+  <title>HSC Geography Hub — Geography Skills and Things 2026–27 v1.54</title>
   <style>
     /* =====================================================================
        DESIGN SYSTEM — NAVY (#1E3A4C / #0F2330) & GOLD (#F3B229)
@@ -2530,6 +2530,17 @@ function readSheetObjects_(sheet) {
           }, "Saved confidence (" + rating + "/5) to Google Sheets");
           return;
         }
+        const rawExamConf =
+  record["Exam Confidence"] ??
+  record["Exam_Confidence"] ??
+  record.confidence ??
+  record.Confidence;
+
+const parsedConf = Number(rawExamConf);
+const confidence = (Number.isFinite(parsedConf) && parsedConf >= 1 && parsedConf <= 5)
+  ? parsedConf
+  : 1; // or 0 / null if you show unrated until set
+
 
         /* Mastered / In Progress button -> writes directly to Sheet1 or GI */
         var toggleBtn = e.target.closest("[data-toggle-sec]");
