@@ -414,9 +414,6 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.45rem;
-      max-height: 124px;
-      overflow-y: auto;
-      padding-right: 0.25rem;
     }
 
     .tab-btn {
@@ -1112,12 +1109,16 @@
       </div>
 
       <div class="topbar-controls">
-        <button type="button" id="btnOpenSyncModal" class="btn btn-emerald">
-          Live Sheet Sync
+        <button type="button" id="btnQuickRefresh" class="btn btn-emerald" title="Reload live data from Google Sheets">
+          ↻ Sync Now
+        </button>
+
+        <button type="button" id="btnOpenSyncModal" class="btn btn-outline">
+          Web App URL
         </button>
 
         <button type="button" id="btnOpenBackendModal" class="btn btn-outline">
-          Sheets Backend &amp; Export
+          Apps Script (Code.gs)
         </button>
 
         <div id="studentPickerWrap" class="student-picker">
@@ -1137,6 +1138,15 @@
        ===================================================================== -->
   <main class="container">
 
+    <!-- CONNECTION NOTICE BANNER (Shown when no /exec URL is configured yet) -->
+    <div id="connectionBanner" class="section-banner" style="background:#FFFBEB; border-color:#FDE68A;">
+      <div>
+        <h2 style="color:#92400E;">Google Sheets Not Connected Yet</h2>
+        <p style="color:#78350F;">Currently showing preview data. Connect your Google Apps Script <code>/exec</code> Web App URL so all progress toggles, confidence ratings, and tutorial guides read/write directly to Google Sheets.</p>
+      </div>
+      <button type="button" id="btnBannerConnect" class="btn btn-navy">Connect Web App URL</button>
+    </div>
+
     <!-- STUDENT VIEW -->
     <div id="studentView">
       <section class="hero">
@@ -1148,7 +1158,7 @@
           </div>
           <h1 class="hero-title" id="heroGreeting">Welcome back, Dimitri</h1>
           <p class="hero-desc">
-            Track your 14 geographical skills (<code>Sheet1</code>), Geographical Investigation milestones (<code>GI</code>), and tutorial guides (<code>Sheet2</code>–<code>Sheet16</code> / <code>Tutorials</code>).
+            Track your 14 geographical skills (<code>Sheet1</code>) and Geographical Investigation milestones (<code>GI</code>). Open any skill's guide directly from the <strong>Geographical Skills</strong> tab.
           </p>
           <div class="confidence-bar">
             <span class="confidence-label">Exam Confidence:</span>
@@ -1162,9 +1172,6 @@
 
       <div class="tabs-bar">
         <div class="tabs-list" id="sectionTabs"></div>
-        <button type="button" id="btnOpenAddSection" class="btn btn-gold">
-          + Add Section
-        </button>
       </div>
 
       <div id="sectionContent"></div>
@@ -1179,7 +1186,6 @@
         </div>
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap; align-items:center;">
           <input type="text" id="cohortFilterInput" class="text-input" style="width:180px;" placeholder="Filter student..." />
-          <button type="button" id="btnTeacherAddSection" class="btn btn-gold">+ Add Section</button>
         </div>
       </div>
 
@@ -1287,105 +1293,66 @@
     <div class="modal-window modal-sm">
       <div class="modal-header">
         <div>
-          <div style="font-size:0.7rem; font-weight:800; color:var(--gold); text-transform:uppercase;">Google Apps Script Bridge</div>
-          <h3 id="syncModalHeading">Live Sheet Sync (/exec)</h3>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--gold); text-transform:uppercase;">Google Sheets Single Source of Truth</div>
+          <h3 id="syncModalHeading">Apps Script Web App URL (/exec)</h3>
         </div>
         <button type="button" id="btnCloseSyncModal" class="close-x" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:0.85rem;">
         <div>
-          <label class="field-label" for="inputAppsScriptUrl">Apps Script Web App URL</label>
+          <label class="field-label" for="inputAppsScriptUrl">Deployed Web App URL</label>
           <input type="url" id="inputAppsScriptUrl" class="text-input" placeholder="https://script.google.com/macros/s/.../exec" />
           <p style="font-size:0.74rem; color:var(--text-light); margin-top:0.35rem;">
-            Fetches <code>_Config</code>, <code>Source_Tab</code> sheets (<code>Sheet1</code>, <code>GI</code>, <code>Sheet2</code>–<code>Sheet16</code>), and <code>Tutorials</code>. Optional POST writes saved guides back to the <code>Tutorials</code> tab.
+            Reads <code>_Config</code>, <code>Sheet1</code>, <code>GI</code>, and <code>Tutorials</code> on load, and writes every Mastered toggle, Confidence star, GI field, and Tutorial Guide straight back to Google Sheets.
           </p>
         </div>
-        <label style="display:flex; align-items:center; gap:0.5rem; font-size:0.8rem; font-weight:700; color:var(--navy); cursor:pointer;">
-          <input type="checkbox" id="chkPostTutorialsToSheet" style="width:16px; height:16px; accent-color:var(--navy);" />
-          <span>POST saved tutorial guides back to Google Sheets (<code>Tutorials</code> tab)</span>
-        </label>
         <div id="syncStatusBox" style="font-size:0.78rem; font-weight:700; color:var(--text-muted); background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:0.65rem 0.75rem;">
-          Status: Ready (using built-in 2026–27 seed + local/memory state).
+          Status: Waiting for Web App URL.
         </div>
       </div>
       <div class="modal-footer" style="justify-content:space-between;">
         <button type="button" id="btnSaveScriptUrlOnly" class="btn btn-outline">Save URL</button>
         <div style="display:flex; gap:0.5rem;">
           <button type="button" id="btnFooterCloseSync" class="btn btn-outline">Close</button>
-          <button type="button" id="btnPullLiveSheet" class="btn btn-navy">Fetch Live Data</button>
+          <button type="button" id="btnPullLiveSheet" class="btn btn-navy">Save &amp; Sync Now</button>
         </div>
       </div>
     </div>
   </div>
 
   <!-- =====================================================================
-       5. ADD NEW SECTION MODAL
-       ===================================================================== -->
-  <div id="addSectionModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="addSecHeading">
-    <div class="modal-window modal-sm">
-      <div class="modal-header">
-        <div>
-          <div style="font-size:0.7rem; font-weight:800; color:var(--gold); text-transform:uppercase;">_Config Manifest</div>
-          <h3 id="addSecHeading">Add New Course Section</h3>
-        </div>
-        <button type="button" id="btnCloseAddSec" class="close-x" aria-label="Close">✕</button>
-      </div>
-      <form id="formAddSection">
-        <div class="modal-body" style="display:flex; flex-direction:column; gap:0.85rem;">
-          <div>
-            <label class="field-label" for="inputNewSecTitle">Section Name</label>
-            <input type="text" id="inputNewSecTitle" class="text-input" required placeholder="e.g., Rural and Urban Places" />
-          </div>
-          <div>
-            <label class="field-label" for="inputNewSecSourceTab">Source Tab Name (Optional)</label>
-            <input type="text" id="inputNewSecSourceTab" class="text-input" placeholder="e.g., Sheet17" />
-          </div>
-          <div>
-            <label class="field-label" for="inputNewSecItems">Checklist Items (comma-separated)</label>
-            <textarea id="inputNewSecItems" class="text-input" rows="3" required placeholder="1.1 Spatial patterns, 1.2 Urbanisation factors, 3.1 Suburbanisation"></textarea>
-          </div>
-        </div>
-        <div class="modal-footer" style="justify-content:flex-end;">
-          <button type="button" id="btnCancelAddSec" class="btn btn-outline">Cancel</button>
-          <button type="submit" class="btn btn-navy">Create Section</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       6. SHEETS BACKEND & EXPORT MODAL (#backendModal)
+       5. APPS SCRIPT SETUP MODAL (#backendModal)
        ===================================================================== -->
   <div id="backendModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="backendModalHeading">
     <div class="modal-window">
       <div class="modal-header">
         <div>
-          <div style="font-size:0.7rem; font-weight:800; color:var(--gold); text-transform:uppercase;">GitHub Pages + Google Sheets</div>
-          <h3 id="backendModalHeading">Google Apps Script &amp; Tutorial Guides JSON</h3>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--gold); text-transform:uppercase;">Google Sheets Direct Read/Write</div>
+          <h3 id="backendModalHeading">Google Apps Script Setup (Code.gs)</h3>
         </div>
         <button type="button" id="btnCloseBackendModal" class="close-x" aria-label="Close">✕</button>
       </div>
       <div class="modal-body" style="display:flex; flex-direction:column; gap:1rem;">
-        <div>
-          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <strong style="font-size:0.85rem; color:var(--navy);">1. Saved Tutorial Guides JSON (Sync to Google Sheets "Tutorials" tab)</strong>
-            <button type="button" id="btnCopyGuidesJson" class="btn btn-gold">Copy Guides JSON</button>
-          </div>
-          <div id="exportGuidesJsonBox" class="code-box" style="max-height:170px;"></div>
+        <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem; font-size:0.8rem; color:var(--text-muted);">
+          <strong style="color:var(--navy);">Clean <code>_Config</code> Tab Setup:</strong> Keep only tracker sections in <code>_Config</code> (e.g., <code>skills | Geographical Skills | skills_matrix | Sheet1 | TRUE</code> and <code>gi | Geographical Investigation | gi_tracker | GI | TRUE</code>). All 14 tutorial guides live inside the <code>Tutorials</code> tab and open from each skill card.
         </div>
 
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <strong style="font-size:0.85rem; color:var(--navy);">2. Google Apps Script Web App Bridge (Code.gs)</strong>
+            <strong style="font-size:0.85rem; color:var(--navy);">Copy-Ready <code>Code.gs</code> (Supports <code>doGet</code> + <code>updateCell</code>, <code>updateConfidence</code> &amp; <code>saveTutorial</code>)</strong>
             <button type="button" id="btnCopyAppsScript" class="btn btn-navy">Copy Code.gs</button>
           </div>
-          <div id="appsScriptBox" class="code-box" style="max-height:220px;">function doGet(e) {
+          <div id="appsScriptBox" class="code-box" style="max-height:330px;">function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
   var configRows = readSheetObjects_(ss.getSheetByName('_Config'));
   var tutorialRows = readSheetObjects_(ss.getSheetByName('Tutorials'));
 
   var activeSections = configRows
-    .filter(function(r) { return r.Visible === true || String(r.Visible).toUpperCase() === 'TRUE'; })
+    .filter(function(r) {
+      var isVis = r.Visible === true || String(r.Visible).toUpperCase() === 'TRUE';
+      var isTutPage = String(r.Type || '').trim() === 'tutorial_page';
+      return isVis && !isTutPage;
+    })
     .map(function(cfg) {
       var sheet = ss.getSheetByName(cfg.Source_Tab);
       return {
@@ -1423,30 +1390,79 @@ function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
     var ss = SpreadsheetApp.getActiveSpreadsheet();
-    if (payload.action === 'saveTutorial') {
+
+    if (payload.action === 'updateCell') {
+      var sheet = ss.getSheetByName(payload.sheetName || 'Sheet1');
+      if (!sheet) throw new Error('Sheet not found: ' + payload.sheetName);
+      updateStudentColumn_(sheet, payload.student, payload.column, payload.value);
+    } else if (payload.action === 'updateConfidence') {
+      var skillsSheet = ss.getSheetByName(payload.sheetName || 'Sheet1');
+      if (!skillsSheet) throw new Error('Sheet not found: ' + payload.sheetName);
+      updateStudentColumn_(skillsSheet, payload.student, 'Confidence', payload.value);
+    } else if (payload.action === 'saveTutorial') {
       var tutSheet = ss.getSheetByName('Tutorials') || ss.insertSheet('Tutorials');
       if (tutSheet.getLastRow() === 0) {
         tutSheet.appendRow(['Key', 'Title', 'Updated_At', 'HTML_Content']);
       }
       var data = tutSheet.getDataRange().getValues();
       var targetRow = -1;
-      for (var i = 1; i < data.length; i++) {
+      for (var i = 1; i &lt; data.length; i++) {
         if (String(data[i][0]).trim() === String(payload.key).trim()) {
           targetRow = i + 1;
           break;
         }
       }
       var rowValues = [payload.key, payload.title || payload.key, new Date().toISOString(), payload.html || ''];
-      if (targetRow > 0) {
+      if (targetRow &gt; 0) {
         tutSheet.getRange(targetRow, 1, 1, 4).setValues([rowValues]);
       } else {
         tutSheet.appendRow(rowValues);
       }
     }
-    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: true }))
+      .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
-    return ContentService.createTextOutput(JSON.stringify({ ok: false, error: err.message })).setMimeType(ContentService.MimeType.JSON);
+    return ContentService
+      .createTextOutput(JSON.stringify({ ok: false, error: err.message }))
+      .setMimeType(ContentService.MimeType.JSON);
   }
+}
+
+function updateStudentColumn_(sheet, studentName, columnName, value) {
+  var values = sheet.getDataRange().getValues();
+  if (!values || values.length &lt; 2) return;
+
+  var headerRowIdx = 0;
+  for (var r = 0; r &lt; Math.min(values.length, 4); r++) {
+    var hasHeaders = values[r].slice(1).some(function(c) { return String(c || '').trim() !== ''; });
+    if (hasHeaders) { headerRowIdx = r; break; }
+  }
+
+  var headers = values[headerRowIdx];
+  var colIdx = -1;
+  var targetCol = String(columnName || '').trim().toLowerCase();
+  for (var c = 1; c &lt; headers.length; c++) {
+    if (String(headers[c] || '').trim().toLowerCase() === targetCol) {
+      colIdx = c + 1;
+      break;
+    }
+  }
+  if (colIdx === -1 &amp;&amp; targetCol === 'confidence') {
+    colIdx = 17; // Column Q fallback
+    sheet.getRange(headerRowIdx + 1, colIdx).setValue('Confidence');
+  }
+  if (colIdx === -1) throw new Error('Column not found: ' + columnName);
+
+  var targetStudent = String(studentName || '').trim().toLowerCase();
+  for (var rowIdx = headerRowIdx + 1; rowIdx &lt; values.length; rowIdx++) {
+    if (String(values[rowIdx][0] || '').trim().toLowerCase() === targetStudent) {
+      sheet.getRange(rowIdx + 1, colIdx).setValue(value);
+      return;
+    }
+  }
+  throw new Error('Student not found: ' + studentName);
 }
 
 function readSheetObjects_(sheet) {
@@ -1474,35 +1490,38 @@ function readSheetObjects_(sheet) {
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       /* =====================================================================
-         1. SAFE STORAGE WRAPPER (Never throws in sandboxed iframes)
+         1. APPS SCRIPT WEB APP URL CONFIGURATION
+            Paste your deployed /exec URL below for permanent GitHub Pages use,
+            or save it via the "Web App URL" button in the top bar.
          ===================================================================== */
-      window.__MEM_STORE = window.__MEM_STORE || {};
-      var STORAGE_KEY = "hsc_geo_hub_state_v3";
-      var SCRIPT_URL_KEY = "hsc_geo_hub_script_url_v1";
-      var POST_SYNC_KEY = "hsc_geo_hub_post_sync_v1";
+      var DEFAULT_SCRIPT_URL = "";
+      var SCRIPT_URL_STORAGE_KEY = "hsc_geo_hub_exec_url";
 
-      function safeReadStorage(key) {
+      function readStoredUrl() {
         try {
-          var raw = window.localStorage.getItem(key);
-          return raw ? JSON.parse(raw) : null;
+          return window.localStorage.getItem(SCRIPT_URL_STORAGE_KEY) || "";
         } catch (err) {
-          return Object.prototype.hasOwnProperty.call(window.__MEM_STORE, key)
-            ? window.__MEM_STORE[key]
-            : null;
+          return "";
         }
       }
 
-      function safeWriteStorage(key, value) {
-        window.__MEM_STORE[key] = value;
+      function writeStoredUrl(url) {
         try {
-          window.localStorage.setItem(key, JSON.stringify(value));
+          if (url) {
+            window.localStorage.setItem(SCRIPT_URL_STORAGE_KEY, url);
+          } else {
+            window.localStorage.removeItem(SCRIPT_URL_STORAGE_KEY);
+          }
         } catch (err) {
-          /* In-memory fallback already updated */
+          /* Ignore storage errors in restricted frames */
         }
       }
+
+      var scriptUrl = (readStoredUrl() || DEFAULT_SCRIPT_URL || "").trim();
 
       /* =====================================================================
-         2. MASTER SEED DATA ("Geography Skills and Things 2026-27")
+         2. IN-MEMORY FALLBACK PREVIEW DATA ("Geography Skills and Things 2026-27")
+            Never written to localStorage — Google Sheets is the source of truth.
          ===================================================================== */
       var SEED_TUTORIALS = {
         "Distance": "<h2>Distance</h2><p>Source tab: <code>Sheet2</code> — Map &amp; scale distance workflow.</p><ol><li>Measure the distance between the two points using a ruler or string.</li><li>Multiply by the scale (for a ratio scale, work in centimetres first; for a linear scale, work out what 1 cm represents).</li><li>This gives the ground distance in cm.</li><li>Convert to the required measurement unit (metres or kilometres).</li></ol><div class=\"callout-box\"><strong>Check:</strong> Always state the final unit (m or km) clearly.</div>",
@@ -1521,7 +1540,7 @@ function readSheetObjects_(sheet) {
         "Shadow/time": "<h2>Shadow Angles, Bearings &amp; Time Differences</h2><p>Source tab: <code>Sheet16</code> — Solar position, shadow direction, and time zones/longitude.</p><ul><li>In the Southern Hemisphere around midday, shadows typically fall southward/along the sun-shadow line opposite the sun's bearing.</li><li>Earth rotates 360° in 24 hours (<strong>15° of longitude per hour</strong>, or 1° every 4 minutes).</li></ul>"
       };
 
-      var defaultData = {
+      var appData = {
         _Config: [
           {
             Section_ID: "skills",
@@ -1540,146 +1559,6 @@ function readSheetObjects_(sheet) {
             Source_Tab: "GI",
             Visible: true,
             Description: "Individual fieldwork inquiry question & 11 research milestones (GI tab)."
-          },
-          {
-            Section_ID: "tut_distance",
-            Title: "Distance Guide",
-            Short_Title: "Distance",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet2",
-            Guide_Key: "Distance",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet2."
-          },
-          {
-            Section_ID: "tut_contour",
-            Title: "Contour Guide",
-            Short_Title: "Contour",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet3",
-            Guide_Key: "Contour",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet3."
-          },
-          {
-            Section_ID: "tut_local_relief",
-            Title: "Local Relief Guide",
-            Short_Title: "Local Relief",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet4",
-            Guide_Key: "Local Relief",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet4."
-          },
-          {
-            Section_ID: "tut_aspect",
-            Title: "Aspect Guide",
-            Short_Title: "Aspect",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet5",
-            Guide_Key: "Aspect",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet5."
-          },
-          {
-            Section_ID: "tut_density",
-            Title: "Density Guide",
-            Short_Title: "Density",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet6",
-            Guide_Key: "Density",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet6."
-          },
-          {
-            Section_ID: "tut_gradient",
-            Title: "Gradient Guide",
-            Short_Title: "Gradient",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet7",
-            Guide_Key: "Gradient",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet7."
-          },
-          {
-            Section_ID: "tut_vertical_exaggeration",
-            Title: "Vertical Exaggeration Guide",
-            Short_Title: "Vert. Exag.",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet8",
-            Guide_Key: "Vertical Exaggeration",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet8."
-          },
-          {
-            Section_ID: "tut_sight_lines",
-            Title: "Sight Lines Guide",
-            Short_Title: "Sight Lines",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet9",
-            Guide_Key: "Sight lines",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet9."
-          },
-          {
-            Section_ID: "tut_transects",
-            Title: "Transects Guide",
-            Short_Title: "Transects",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet10",
-            Guide_Key: "Transects",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet10."
-          },
-          {
-            Section_ID: "tut_weather",
-            Title: "Weather Maps Guide",
-            Short_Title: "Weather",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet11",
-            Guide_Key: "Weather",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet11."
-          },
-          {
-            Section_ID: "tut_scale",
-            Title: "Scale Guide",
-            Short_Title: "Scale",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet12",
-            Guide_Key: "Scale",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet12."
-          },
-          {
-            Section_ID: "tut_ternary",
-            Title: "Ternary Graphs Guide",
-            Short_Title: "Ternary",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet13",
-            Guide_Key: "Ternary",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet13."
-          },
-          {
-            Section_ID: "tut_precis",
-            Title: "Précis Maps Guide",
-            Short_Title: "Precis",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet15",
-            Guide_Key: "Precis",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet15."
-          },
-          {
-            Section_ID: "tut_shadow_time",
-            Title: "Shadow & Time Guide",
-            Short_Title: "Shadow/Time",
-            Type: "tutorial_page",
-            Source_Tab: "Sheet16",
-            Guide_Key: "Shadow/time",
-            Visible: true,
-            Description: "Tutorial sandbox & notes from Sheet16."
           }
         ],
 
@@ -1707,6 +1586,7 @@ function readSheetObjects_(sheet) {
 
         sections: {
           skills: {
+            sourceTab: "Sheet1",
             items: [
               "Distance",
               "Contour",
@@ -1747,6 +1627,7 @@ function readSheetObjects_(sheet) {
           },
 
           gi: {
+            sourceTab: "GI",
             items: [
               "Inquiry Question",
               "Aims (2-4)",
@@ -1801,37 +1682,56 @@ function readSheetObjects_(sheet) {
         })()
       };
 
-      /* Load persisted state safely */
-      var savedBlob = safeReadStorage(STORAGE_KEY);
-      var appData = savedBlob && savedBlob._Config && savedBlob.sections ? savedBlob : defaultData;
-      if (!appData.tutorials) appData.tutorials = {};
-      if (!appData.sections.skills) appData.sections.skills = defaultData.sections.skills;
-      if (!appData.sections.gi) appData.sections.gi = defaultData.sections.gi;
-
-      var scriptUrl = safeReadStorage(SCRIPT_URL_KEY) || "";
-      var postSyncEnabled = Boolean(safeReadStorage(POST_SYNC_KEY));
-
-      function persistAll() {
-        safeWriteStorage(STORAGE_KEY, appData);
+      /* =====================================================================
+         3. DIRECT GOOGLE SHEETS WRITE-BACK HELPER (doPost)
+         ===================================================================== */
+      function postToSheets(payload, successMsg) {
+        if (!scriptUrl) {
+          showToast("Set Web App URL to save to Sheets");
+          return;
+        }
+        fetch(scriptUrl, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        })
+          .then(function () {
+            showToast(successMsg || "Saved to Google Sheets");
+          })
+          .catch(function () {
+            showToast("Could not reach Google Sheets — check Web App URL");
+          });
       }
 
-      function isVisibleFlag(val) {
-        return val === true || String(val).toUpperCase() === "TRUE";
+      function isVisibleTrackerRow(row) {
+        if (!row) return false;
+        var vis = row.Visible === undefined || row.Visible === "" || row.Visible === true || String(row.Visible).toUpperCase() === "TRUE";
+        var isTutPage = String(row.Type || "").trim() === "tutorial_page";
+        return vis && !isTutPage;
       }
 
       function getVisibleConfig() {
         var list = [];
         for (var i = 0; i < appData._Config.length; i++) {
-          var row = appData._Config[i];
-          if (row.Visible === undefined || row.Visible === "" || isVisibleFlag(row.Visible)) {
-            list.push(row);
+          if (isVisibleTrackerRow(appData._Config[i])) {
+            list.push(appData._Config[i]);
           }
         }
         return list;
       }
 
+      function updateConnectionBanner() {
+        var banner = document.getElementById("connectionBanner");
+        if (scriptUrl) {
+          banner.classList.add("hidden");
+        } else {
+          banner.classList.remove("hidden");
+        }
+      }
+
       /* =====================================================================
-         3. UI STATE & CONSTANTS
+         4. UI STATE & PROGRESS CALCULATIONS
          ===================================================================== */
       var ui = {
         selectedStudent: "Dimitri",
@@ -1851,9 +1751,6 @@ function readSheetObjects_(sheet) {
         5: "5/5 — Mastered & Confident"
       };
 
-      /* =====================================================================
-         4. UTILITIES & PROGRESS CALCULATIONS
-         ===================================================================== */
       function showToast(msg) {
         var stack = document.getElementById("toastStack");
         var el = document.createElement("div");
@@ -1862,7 +1759,7 @@ function readSheetObjects_(sheet) {
         stack.appendChild(el);
         setTimeout(function () {
           if (el.parentNode) el.parentNode.removeChild(el);
-        }, 2500);
+        }, 2600);
       }
 
       function escapeHtml(str) {
@@ -1874,19 +1771,6 @@ function readSheetObjects_(sheet) {
       }
 
       function getSectionStats(studentName, sectionId) {
-        var cfg = null;
-        for (var c = 0; c < appData._Config.length; c++) {
-          if (appData._Config[c].Section_ID === sectionId) {
-            cfg = appData._Config[c];
-            break;
-          }
-        }
-        if (cfg && cfg.Type === "tutorial_page") {
-          var gKey = cfg.Guide_Key || cfg.Title;
-          var hasGuide = Boolean(appData.tutorials[gKey] && appData.tutorials[gKey].trim());
-          return { done: hasGuide ? 1 : 0, total: 1, pct: hasGuide ? 100 : 0 };
-        }
-
         var sec = appData.sections[sectionId];
         if (!sec || !sec.items) return { done: 0, total: 0, pct: 0 };
         var rec = (sec.records && sec.records[studentName]) || {};
@@ -1910,7 +1794,7 @@ function readSheetObjects_(sheet) {
       }
 
       /* =====================================================================
-         5. RENDER STUDENT HERO & PROGRESS RINGS
+         5. RENDER STUDENT HERO & PROGRESS RINGS (ONLY TRACKER SECTIONS)
          ===================================================================== */
       function renderHero() {
         var studentObj = null;
@@ -1937,8 +1821,7 @@ function readSheetObjects_(sheet) {
         var r = 21;
         var circ = 2 * Math.PI * r;
         var ringsHtml = "";
-        var maxRings = Math.min(4, vis.length);
-        for (var c = 0; c < maxRings; c++) {
+        for (var c = 0; c < vis.length; c++) {
           var cfg = vis[c];
           var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
           var offset = circ - (st.pct / 100) * circ;
@@ -1957,7 +1840,7 @@ function readSheetObjects_(sheet) {
               '</div>' +
               '<div>' +
                 '<div class="ring-info-title">' + escapeHtml(cfg.Short_Title || cfg.Title) + '</div>' +
-                '<div class="ring-info-sub">' + (cfg.Type === "tutorial_page" ? (cfg.Source_Tab || "Guide") : (st.done + "/" + st.total + " Done")) + '</div>' +
+                '<div class="ring-info-sub">' + st.done + '/' + st.total + ' Done</div>' +
               '</div>' +
             '</button>';
         }
@@ -1979,11 +1862,10 @@ function readSheetObjects_(sheet) {
           var cfg = vis[i];
           var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
           var act = ui.activeTab === cfg.Section_ID ? "active" : "";
-          var badgeText = cfg.Type === "tutorial_page" ? (cfg.Source_Tab || "Guide") : (st.done + "/" + st.total);
           html +=
             '<button type="button" class="tab-btn ' + act + '" data-tab="' + escapeHtml(cfg.Section_ID) + '">' +
               '<span>' + escapeHtml(cfg.Title) + '</span>' +
-              '<span class="tab-pill">' + escapeHtml(badgeText) + '</span>' +
+              '<span class="tab-pill">' + st.done + '/' + st.total + '</span>' +
             '</button>';
         }
 
@@ -2000,7 +1882,7 @@ function readSheetObjects_(sheet) {
 
         var cfg = null;
         for (var i = 0; i < appData._Config.length; i++) {
-          if (appData._Config[i].Section_ID === ui.activeTab) {
+          if (appData._Config[i].Section_ID === ui.activeTab && isVisibleTrackerRow(appData._Config[i])) {
             cfg = appData._Config[i];
             break;
           }
@@ -2011,9 +1893,7 @@ function readSheetObjects_(sheet) {
           return;
         }
 
-        if (cfg.Type === "tutorial_page") {
-          renderTutorialPageSection(container, cfg);
-        } else if (cfg.Type === "gi_tracker" || cfg.Type === "gi_project") {
+        if (cfg.Type === "gi_tracker" || cfg.Type === "gi_project") {
           renderGiSection(container, cfg);
         } else {
           renderSkillsGridSection(container, cfg);
@@ -2026,21 +1906,16 @@ function readSheetObjects_(sheet) {
         for (var i = 0; i < vis.length; i++) {
           var cfg = vis[i];
           var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
-          var isTut = cfg.Type === "tutorial_page";
           cards +=
             '<div class="overview-card">' +
               '<div>' +
                 '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">' +
                   '<h3 style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + escapeHtml(cfg.Title) + '</h3>' +
-                  '<span class="tab-pill" style="background:' + (isTut ? "#EEF2F6" : "var(--emerald-bg)") + '; color:' + (isTut ? "var(--navy)" : "#065F46") + ';">' +
-                    (isTut ? escapeHtml(cfg.Source_Tab || "tutorial_page") : (st.pct + "%")) +
-                  '</span>' +
+                  '<span class="tab-pill" style="background:var(--emerald-bg); color:#065F46;">' + st.pct + '%</span>' +
                 '</div>' +
-                '<p style="font-size:0.8rem; color:var(--text-light); margin-top:0.35rem;">' + escapeHtml(cfg.Description || ("Type: " + cfg.Type + " • Tab: " + (cfg.Source_Tab || ""))) + '</p>' +
-                (isTut
-                  ? ''
-                  : '<div class="progress-track"><div class="progress-fill" style="width:' + st.pct + '%;"></div></div>' +
-                    '<div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-top:0.45rem;">' + st.done + ' of ' + st.total + ' items completed</div>') +
+                '<p style="font-size:0.8rem; color:var(--text-light); margin-top:0.35rem;">' + escapeHtml(cfg.Description || ("Synced with " + (cfg.Source_Tab || cfg.Section_ID) + ".")) + '</p>' +
+                '<div class="progress-track"><div class="progress-fill" style="width:' + st.pct + '%;"></div></div>' +
+                '<div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-top:0.45rem;">' + st.done + ' of ' + st.total + ' items completed</div>' +
               '</div>' +
               '<button type="button" class="btn btn-soft" data-tab="' + escapeHtml(cfg.Section_ID) + '">Open ' + escapeHtml(cfg.Short_Title || cfg.Title) + ' →</button>' +
             '</div>';
@@ -2049,30 +1924,11 @@ function readSheetObjects_(sheet) {
         container.innerHTML =
           '<div class="section-banner">' +
             '<div>' +
-              '<h2>Course Progress &amp; Guides — ' + escapeHtml(ui.selectedStudent) + '</h2>' +
-              '<p>Driven dynamically by <code>_Config</code> rows (<code>skills_matrix</code>, <code>gi_tracker</code>, and <code>tutorial_page</code>).</p>' +
+              '<h2>Course Progress — ' + escapeHtml(ui.selectedStudent) + '</h2>' +
+              '<p>All progress toggles, exam confidence ratings, and tutorial guides save directly to your Google Sheet.</p>' +
             '</div>' +
           '</div>' +
           '<div class="overview-grid">' + cards + '</div>';
-      }
-
-      function renderTutorialPageSection(container, cfg) {
-        var gKey = cfg.Guide_Key || cfg.Title;
-        var htmlContent = appData.tutorials[gKey] || "";
-
-        container.innerHTML =
-          '<div class="section-banner">' +
-            '<div>' +
-              '<h2>' + escapeHtml(cfg.Title) + ' <span class="tab-pill">' + escapeHtml(cfg.Source_Tab || "Tutorials") + '</span></h2>' +
-              '<p>' + escapeHtml(cfg.Description || ("Tutorial page mapped to " + (cfg.Source_Tab || "Tutorials") + ".")) + '</p>' +
-            '</div>' +
-            '<button type="button" class="btn btn-navy" data-open-guide="' + escapeHtml(gKey) + '">Open Guide / Sandbox ↗</button>' +
-          '</div>' +
-          '<div class="gi-box">' +
-            (htmlContent
-              ? '<div class="preview-canvas" style="border:none; padding:0.25rem;">' + htmlContent + '</div>'
-              : '<p style="color:var(--text-light);">No guide notes yet. Click <strong>Open Guide / Sandbox</strong> to add text and images.</p>') +
-          '</div>';
       }
 
       function renderSkillsGridSection(container, cfg) {
@@ -2101,10 +1957,10 @@ function readSheetObjects_(sheet) {
                 '</button>' +
               '</div>' +
               '<button type="button" class="guide-trigger-btn" data-open-guide="' + escapeHtml(item) + '">' +
-                '<span>Open Guide / Sandbox</span>' +
+                '<span>View / Edit Guide</span>' +
                 (hasGuide
                   ? '<span class="guide-badge-ready">Guide Ready ✓</span>'
-                  : '<span class="guide-badge-blank">Blank →</span>') +
+                  : '<span class="guide-badge-blank">Add Guide →</span>') +
               '</button>' +
             '</div>';
         }
@@ -2113,7 +1969,7 @@ function readSheetObjects_(sheet) {
           '<div class="section-banner">' +
             '<div>' +
               '<h2>' + escapeHtml(cfg.Title) + '</h2>' +
-              '<p>' + escapeHtml(cfg.Description) + '</p>' +
+              '<p>Click <strong>Mastered / In Progress</strong> to write directly to <code>' + escapeHtml(cfg.Source_Tab || "Sheet1") + '</code>, or click <strong>View / Edit Guide</strong> to author notes in the <code>Tutorials</code> tab.</p>' +
             '</div>' +
             '<span class="tab-pill" style="font-size:0.8rem; padding:0.3rem 0.7rem;">' + st.done + ' / ' + st.total + ' Mastered (' + st.pct + '%)</span>' +
           '</div>' +
@@ -2235,7 +2091,7 @@ function readSheetObjects_(sheet) {
       }
 
       /* =====================================================================
-         8. TUTORIAL GUIDE SANDBOX MODAL
+         8. TUTORIAL GUIDE SANDBOX MODAL (Writes directly to Tutorials tab)
          ===================================================================== */
       function openGuideModal(guideKey) {
         ui.activeGuideKey = guideKey;
@@ -2337,27 +2193,14 @@ function readSheetObjects_(sheet) {
         var key = ui.activeGuideKey;
         var html = document.getElementById("richEditorCanvas").innerHTML.trim();
         appData.tutorials[key] = html;
-        persistAll();
-        document.getElementById("guideSaveIndicator").textContent = "Saved! ✓";
-        showToast("Saved guide for " + key);
+        document.getElementById("guideSaveIndicator").textContent = scriptUrl ? "Saving to Sheets… ✓" : "Preview only (connect URL)";
 
-        if (postSyncEnabled && scriptUrl) {
-          fetch(scriptUrl, {
-            method: "POST",
-            mode: "no-cors",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "saveTutorial",
-              key: key,
-              title: key,
-              html: html
-            })
-          }).then(function () {
-            showToast("POSTed guide to Google Sheets Tutorials tab");
-          }).catch(function () {
-            showToast("Saved locally (POST queued/offline)");
-          });
-        }
+        postToSheets({
+          action: "saveTutorial",
+          key: key,
+          title: key,
+          html: html
+        }, "Saved \"" + key + "\" guide to Google Sheets");
       }
 
       function handleClearActiveGuide() {
@@ -2376,10 +2219,15 @@ function readSheetObjects_(sheet) {
         btn.textContent = "Clear Guide";
         document.getElementById("richEditorCanvas").innerHTML = "";
         appData.tutorials[ui.activeGuideKey] = "";
-        persistAll();
         if (ui.guideMode === "preview") setGuideMode("preview");
         document.getElementById("guideSaveIndicator").textContent = "Cleared";
-        showToast("Cleared guide for " + ui.activeGuideKey);
+
+        postToSheets({
+          action: "saveTutorial",
+          key: ui.activeGuideKey,
+          title: ui.activeGuideKey,
+          html: ""
+        }, "Cleared \"" + ui.activeGuideKey + "\" guide in Google Sheets");
       }
 
       function handleResetSeedGuide() {
@@ -2387,174 +2235,221 @@ function readSheetObjects_(sheet) {
         var seed = SEED_TUTORIALS[ui.activeGuideKey] || "";
         document.getElementById("richEditorCanvas").innerHTML = seed;
         appData.tutorials[ui.activeGuideKey] = seed;
-        persistAll();
         if (ui.guideMode === "preview") setGuideMode("preview");
-        document.getElementById("guideSaveIndicator").textContent = "Reset to Sheet Note";
-        showToast("Restored default note for " + ui.activeGuideKey);
+        document.getElementById("guideSaveIndicator").textContent = "Restored default note";
+
+        postToSheets({
+          action: "saveTutorial",
+          key: ui.activeGuideKey,
+          title: ui.activeGuideKey,
+          html: seed
+        }, "Restored \"" + ui.activeGuideKey + "\" guide in Google Sheets");
       }
 
       /* =====================================================================
-         8B. LIVE SHEET SYNC NORMALIZER (Handles Array or Object Sections)
+         9. LIVE GOOGLE SHEETS FETCH & NORMALIZER (doGet)
          ===================================================================== */
+      function parseTruthyCell(val) {
+        return (
+          val === true ||
+          val === 1 ||
+          String(val).toUpperCase() === "TRUE" ||
+          String(val).toUpperCase() === "YES" ||
+          String(val).toUpperCase() === "DONE" ||
+          String(val).toUpperCase() === "MASTERED"
+        );
+      }
+
       function normalizeConfigRow(raw) {
         var id = String(raw.Section_ID || raw.section_id || raw.id || "").trim();
         if (!id) return null;
         var title = String(raw.Title || raw.title || id).trim();
         var type = String(raw.Type || raw.type || "skills_matrix").trim();
         var sourceTab = String(raw.Source_Tab || raw.source_tab || raw.sourceTab || "").trim();
-        var visRaw = raw.Visible;
-        var visible = (visRaw === undefined || visRaw === "" || isVisibleFlag(visRaw));
-        var guideKey = String(raw.Guide_Key || "").trim();
-        if (!guideKey && type === "tutorial_page") {
-          var mapByTab = {
-            "Sheet2": "Distance",
-            "Sheet3": "Contour",
-            "Sheet4": "Local Relief",
-            "Sheet5": "Aspect",
-            "Sheet6": "Density",
-            "Sheet7": "Gradient",
-            "Sheet8": "Vertical Exaggeration",
-            "Sheet9": "Sight lines",
-            "Sheet10": "Transects",
-            "Sheet11": "Weather",
-            "Sheet12": "Scale",
-            "Sheet13": "Ternary",
-            "Sheet15": "Precis",
-            "Sheet16": "Shadow/time"
-          };
-          guideKey = mapByTab[sourceTab] || title.replace(/\s+Guide$/i, "");
-        }
+        var visible = isVisibleTrackerRow(raw);
         return {
           Section_ID: id,
           Title: title,
           Short_Title: title.length > 16 ? title.slice(0, 16) + "…" : title,
           Type: type,
           Source_Tab: sourceTab,
-          Guide_Key: guideKey,
           Visible: visible,
-          Description: "Synced from _Config (" + (sourceTab || "Tutorials") + ")."
+          Description: "Synced live with Google Sheets (" + (sourceTab || id) + ")."
         };
       }
 
       function applyLiveSheetPayload(payload) {
         if (!payload || typeof payload !== "object") {
-          throw new Error("Invalid JSON payload");
+          throw new Error("Invalid JSON payload from Apps Script");
         }
         if (payload.ok === false) {
           throw new Error(payload.error || "Apps Script returned ok:false");
         }
 
-        /* Normalize sections from either Array or Keyed Object */
         var rawSections = payload.sections;
         var sectionsList = [];
         if (Array.isArray(rawSections)) {
           for (var i = 0; i < rawSections.length; i++) {
-            var sItem = rawSections[i];
-            if (sItem) {
-              if (!sItem.id && sItem.Section_ID) sItem.id = sItem.Section_ID;
-              sectionsList.push(sItem);
-            }
+            if (rawSections[i]) sectionsList.push(rawSections[i]);
           }
         } else if (rawSections && typeof rawSections === "object") {
           var sKeys = Object.keys(rawSections);
           for (var k = 0; k < sKeys.length; k++) {
-            var sk = sKeys[k];
-            var sObj = rawSections[sk] || {};
-            if (!sObj.id) sObj.id = sk;
+            var sObj = rawSections[sKeys[k]] || {};
+            if (!sObj.id) sObj.id = sKeys[k];
             sectionsList.push(sObj);
           }
         }
 
-        /* Merge _Config if present */
         if (Array.isArray(payload._Config) && payload._Config.length > 0) {
           var mergedCfg = [];
           for (var c = 0; c < payload._Config.length; c++) {
             var norm = normalizeConfigRow(payload._Config[c]);
-            if (norm && isVisibleFlag(norm.Visible)) mergedCfg.push(norm);
+            if (norm && norm.Visible) mergedCfg.push(norm);
           }
           if (mergedCfg.length > 0) appData._Config = mergedCfg;
-        } else if (sectionsList.length > 0) {
-          var derivedCfg = [];
-          for (var d = 0; d < sectionsList.length; d++) {
-            var secEntry = sectionsList[d];
-            if (secEntry.visible === false || String(secEntry.visible).toUpperCase() === "FALSE") continue;
-            var dNorm = normalizeConfigRow({
-              Section_ID: secEntry.id,
-              Title: secEntry.title,
-              Type: secEntry.type,
-              Source_Tab: secEntry.sourceTab,
-              Visible: true
-            });
-            if (dNorm) derivedCfg.push(dNorm);
-          }
-          if (derivedCfg.length > 0) appData._Config = derivedCfg;
         }
 
-        /* Merge matrix rows or records from sections */
         for (var idx = 0; idx < sectionsList.length; idx++) {
           var secData = sectionsList[idx];
           var secId = secData.id || secData.Section_ID;
           if (!secId) continue;
 
-          if (secData.records && Array.isArray(secData.items)) {
-            appData.sections[secId] = {
-              items: secData.items,
-              records: secData.records
-            };
-          } else if (Array.isArray(secData.rows) && secData.rows.length > 1 && (secData.type === "skills_matrix" || secId === "skills")) {
-            var headers = secData.rows[0];
-            var skillCols = [];
-            for (var h = 1; h < headers.length; h++) {
-              var colName = String(headers[h] || "").trim();
-              if (colName && colName.toLowerCase() !== "confidence") {
-                skillCols.push({ index: h, name: colName });
-              }
+          if (Array.isArray(secData.rows) && secData.rows.length > 1) {
+            var headerRowIdx = 0;
+            for (var hr = 0; hr < Math.min(secData.rows.length, 4); hr++) {
+              var hasCols = secData.rows[hr].slice(1).some(function (cell) {
+                return String(cell || "").trim() !== "";
+              });
+              if (hasCols) { headerRowIdx = hr; break; }
             }
-            var recMap = {};
-            var nextStudents = [];
-            for (var r = 1; r < secData.rows.length; r++) {
-              var row = secData.rows[r];
-              var stName = String(row[0] || "").trim();
-              if (!stName) continue;
-              recMap[stName] = {};
-              for (var sc = 0; sc < skillCols.length; sc++) {
-                var colInfo = skillCols[sc];
-                var cellVal = row[colInfo.index];
-                recMap[stName][colInfo.name] = (
-                  cellVal === true ||
-                  cellVal === 1 ||
-                  String(cellVal).toUpperCase() === "TRUE" ||
-                  String(cellVal).toUpperCase() === "YES" ||
-                  String(cellVal).toUpperCase() === "DONE"
-                );
+
+            var headers = secData.rows[headerRowIdx];
+            var isGi = (secId === "gi" || secData.type === "gi_tracker" || secData.type === "gi_project");
+
+            if (isGi) {
+              var topicCol = -1;
+              var qCol = -1;
+              var milestoneCols = [];
+              for (var gh = 1; gh < headers.length; gh++) {
+                var gName = String(headers[gh] || "").trim();
+                if (!gName) continue;
+                var lowerG = gName.toLowerCase();
+                if (lowerG === "topic" || lowerG === "gi topic") {
+                  topicCol = gh;
+                } else if (lowerG === "inquiry question" || lowerG === "question") {
+                  qCol = gh;
+                } else {
+                  milestoneCols.push({ index: gh, name: gName });
+                }
               }
-              nextStudents.push({ name: stName, confidence: 4 });
-            }
-            if (nextStudents.length > 0) {
-              appData.students = nextStudents;
-              appData.sections.skills = {
+
+              var giRecs = {};
+              var giProjs = {};
+              for (var gr = headerRowIdx + 1; gr < secData.rows.length; gr++) {
+                var gRow = secData.rows[gr];
+                var gStudent = String(gRow[0] || "").trim();
+                if (!gStudent) continue;
+                giProjs[gStudent] = {
+                  topic: topicCol > -1 ? String(gRow[topicCol] || "").trim() : "",
+                  inquiryQuestion: qCol > -1 ? String(gRow[qCol] || "").trim() : ""
+                };
+                giRecs[gStudent] = {};
+                for (var mc = 0; mc < milestoneCols.length; mc++) {
+                  var mInfo = milestoneCols[mc];
+                  giRecs[gStudent][mInfo.name] = parseTruthyCell(gRow[mInfo.index]);
+                }
+              }
+
+              appData.sections[secId] = {
+                sourceTab: secData.sourceTab || "GI",
+                items: milestoneCols.map(function (x) { return x.name; }),
+                projects: giProjs,
+                records: giRecs
+              };
+            } else {
+              var confCol = -1;
+              var skillCols = [];
+              for (var sh = 1; sh < headers.length; sh++) {
+                var sName = String(headers[sh] || "").trim();
+                if (!sName) continue;
+                if (sName.toLowerCase() === "confidence") {
+                  confCol = sh;
+                } else {
+                  skillCols.push({ index: sh, name: sName });
+                }
+              }
+
+              var skillRecs = {};
+              var syncedStudents = [];
+              for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
+                var sRow = secData.rows[sr];
+                var stName = String(sRow[0] || "").trim();
+                if (!stName) continue;
+                skillRecs[stName] = {};
+                for (var sc = 0; sc < skillCols.length; sc++) {
+                  var cInfo = skillCols[sc];
+                  skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]);
+                }
+                var parsedConf = confCol > -1 ? parseInt(sRow[confCol], 10) : NaN;
+                syncedStudents.push({
+                  name: stName,
+                  confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4
+                });
+              }
+
+              if (syncedStudents.length > 0 && (secId === "skills" || secData.type === "skills_matrix")) {
+                appData.students = syncedStudents;
+              }
+              appData.sections[secId] = {
+                sourceTab: secData.sourceTab || "Sheet1",
                 items: skillCols.map(function (x) { return x.name; }),
-                records: recMap
+                records: skillRecs
               };
             }
           }
         }
 
-        /* Merge Tutorials map */
         if (payload.tutorials && typeof payload.tutorials === "object") {
           var tKeys = Object.keys(payload.tutorials);
           for (var t = 0; t < tKeys.length; t++) {
             var tk = tKeys[t];
             var tVal = payload.tutorials[tk];
-            var htmlStr = typeof tVal === "string" ? tVal : (tVal && tVal.html ? tVal.html : "");
-            if (htmlStr && htmlStr.trim()) {
-              appData.tutorials[tk] = htmlStr;
-            }
+            var htmlStr = typeof tVal === "string" ? tVal : (tVal && tVal.html !== undefined ? tVal.html : "");
+            appData.tutorials[tk] = htmlStr;
           }
         }
 
-        persistAll();
         refreshStudentDropdown();
+      }
+
+      function fetchLiveFromSheets(silent) {
+        if (!scriptUrl) {
+          if (!silent) showToast("Paste your Apps Script /exec URL first");
+          return;
+        }
+        var statusBox = document.getElementById("syncStatusBox");
+        if (statusBox) statusBox.textContent = "Fetching live data from Google Sheets...";
+
+        fetch(scriptUrl)
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(function (data) {
+            applyLiveSheetPayload(data);
+            updateConnectionBanner();
+            if (statusBox) statusBox.textContent = "Connected — synced live from Google Sheets (" + new Date().toLocaleTimeString() + ").";
+            if (!silent) showToast("Synced live data from Google Sheets");
+            renderHero();
+            renderTabs();
+            renderSectionContent();
+            if (ui.isTeacherView) renderTeacherHeatmap();
+          })
+          .catch(function (err) {
+            if (statusBox) statusBox.textContent = "Sync failed (" + err.message + "). Verify /exec URL and deployment access.";
+            if (!silent) showToast("Sync failed — verify /exec URL");
+          });
       }
 
       function refreshStudentDropdown() {
@@ -2578,9 +2473,10 @@ function readSheetObjects_(sheet) {
       }
 
       /* =====================================================================
-         9. EVENT WIRING
+         10. EVENT WIRING
          ===================================================================== */
       refreshStudentDropdown();
+      updateConnectionBanner();
 
       document.getElementById("studentSelect").addEventListener("change", function (e) {
         ui.selectedStudent = e.target.value;
@@ -2588,6 +2484,16 @@ function readSheetObjects_(sheet) {
         renderTabs();
         renderSectionContent();
       });
+
+      document.getElementById("btnQuickRefresh").addEventListener("click", function () {
+        if (!scriptUrl) {
+          openSyncModal();
+          return;
+        }
+        fetchLiveFromSheets(false);
+      });
+
+      document.getElementById("btnBannerConnect").addEventListener("click", openSyncModal);
 
       document.addEventListener("click", function (e) {
         var guideBtn = e.target.closest("[data-open-guide]");
@@ -2605,6 +2511,7 @@ function readSheetObjects_(sheet) {
           return;
         }
 
+        /* Exam Confidence Stars -> writes directly to Sheet1 Column Q (Confidence) */
         var starBtn = e.target.closest("[data-star]");
         if (starBtn) {
           var rating = parseInt(starBtn.getAttribute("data-star"), 10);
@@ -2614,12 +2521,17 @@ function readSheetObjects_(sheet) {
               break;
             }
           }
-          persistAll();
           renderHero();
-          showToast("Updated exam confidence to " + rating + "/5");
+          postToSheets({
+            action: "updateConfidence",
+            sheetName: "Sheet1",
+            student: ui.selectedStudent,
+            value: rating
+          }, "Saved confidence (" + rating + "/5) to Google Sheets");
           return;
         }
 
+        /* Mastered / In Progress button -> writes directly to Sheet1 or GI */
         var toggleBtn = e.target.closest("[data-toggle-sec]");
         if (toggleBtn) {
           var secId = toggleBtn.getAttribute("data-toggle-sec");
@@ -2628,14 +2540,26 @@ function readSheetObjects_(sheet) {
           if (!sec) return;
           if (!sec.records) sec.records = {};
           if (!sec.records[ui.selectedStudent]) sec.records[ui.selectedStudent] = {};
-          sec.records[ui.selectedStudent][itemKey] = !sec.records[ui.selectedStudent][itemKey];
-          persistAll();
+
+          var nextVal = !sec.records[ui.selectedStudent][itemKey];
+          sec.records[ui.selectedStudent][itemKey] = nextVal;
+
           renderHero();
           renderTabs();
           renderSectionContent();
+
+          var targetSheet = sec.sourceTab || (secId === "gi" ? "GI" : "Sheet1");
+          postToSheets({
+            action: "updateCell",
+            sheetName: targetSheet,
+            student: ui.selectedStudent,
+            column: itemKey,
+            value: nextVal
+          }, "Saved \"" + itemKey + "\" (" + (nextVal ? "Mastered" : "In Progress") + ") to Google Sheets");
           return;
         }
 
+        /* GI Topic & Inquiry Question -> writes directly to GI tab */
         if (e.target.id === "btnSaveGiDetails") {
           var topicVal = document.getElementById("giTopicField").value.trim();
           var qVal = document.getElementById("giQuestionField").value.trim();
@@ -2644,20 +2568,49 @@ function readSheetObjects_(sheet) {
             topic: topicVal,
             inquiryQuestion: qVal
           };
-          persistAll();
-          showToast("Saved GI Topic & Inquiry Question for " + ui.selectedStudent);
+
+          postToSheets({
+            action: "updateCell",
+            sheetName: appData.sections.gi.sourceTab || "GI",
+            student: ui.selectedStudent,
+            column: "Topic",
+            value: topicVal
+          }, "Saved GI Topic & Inquiry Question to Google Sheets");
+
+          if (scriptUrl) {
+            fetch(scriptUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "updateCell",
+                sheetName: appData.sections.gi.sourceTab || "GI",
+                student: ui.selectedStudent,
+                column: "Inquiry Question",
+                value: qVal
+              })
+            }).catch(function () { /* Handled by primary toast */ });
+          }
           return;
         }
 
+        /* Teacher Cohort Heatmap cell toggle -> writes directly to Sheet1 */
         var heatCell = e.target.closest("[data-heatmap-student]");
         if (heatCell) {
           var stName = heatCell.getAttribute("data-heatmap-student");
           var skName = heatCell.getAttribute("data-heatmap-skill");
           if (!appData.sections.skills.records[stName]) appData.sections.skills.records[stName] = {};
-          appData.sections.skills.records[stName][skName] = !appData.sections.skills.records[stName][skName];
-          persistAll();
+          var newCellVal = !appData.sections.skills.records[stName][skName];
+          appData.sections.skills.records[stName][skName] = newCellVal;
           renderTeacherHeatmap();
-          showToast("Updated " + stName + " — " + skName);
+
+          postToSheets({
+            action: "updateCell",
+            sheetName: appData.sections.skills.sourceTab || "Sheet1",
+            student: stName,
+            column: skName,
+            value: newCellVal
+          }, "Saved " + stName + " — " + skName + " to Google Sheets");
           return;
         }
 
@@ -2782,10 +2735,12 @@ function readSheetObjects_(sheet) {
         }
       });
 
-      /* Live Sheet Sync Modal Wiring */
+      /* Web App URL Sync Modal Wiring */
       function openSyncModal() {
         document.getElementById("inputAppsScriptUrl").value = scriptUrl;
-        document.getElementById("chkPostTutorialsToSheet").checked = postSyncEnabled;
+        document.getElementById("syncStatusBox").textContent = scriptUrl
+          ? "Connected URL: " + scriptUrl
+          : "Status: No Web App URL set yet.";
         document.getElementById("syncModal").classList.remove("hidden");
       }
 
@@ -2802,125 +2757,23 @@ function readSheetObjects_(sheet) {
 
       document.getElementById("btnSaveScriptUrlOnly").addEventListener("click", function () {
         scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim();
-        postSyncEnabled = document.getElementById("chkPostTutorialsToSheet").checked;
-        safeWriteStorage(SCRIPT_URL_KEY, scriptUrl);
-        safeWriteStorage(POST_SYNC_KEY, postSyncEnabled);
+        writeStoredUrl(scriptUrl);
+        updateConnectionBanner();
         document.getElementById("syncStatusBox").textContent = scriptUrl
-          ? "Saved Web App URL (" + scriptUrl + ")"
-          : "Cleared Web App URL — using local/seed state.";
-        showToast("Saved Apps Script sync settings");
+          ? "Saved Web App URL."
+          : "Cleared Web App URL.";
+        showToast(scriptUrl ? "Saved Web App URL" : "Cleared Web App URL");
       });
 
       document.getElementById("btnPullLiveSheet").addEventListener("click", function () {
         scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim();
-        postSyncEnabled = document.getElementById("chkPostTutorialsToSheet").checked;
-        safeWriteStorage(SCRIPT_URL_KEY, scriptUrl);
-        safeWriteStorage(POST_SYNC_KEY, postSyncEnabled);
-
-        var statusBox = document.getElementById("syncStatusBox");
-        if (!scriptUrl) {
-          statusBox.textContent = "Please paste a deployed Google Apps Script /exec URL first.";
-          return;
-        }
-        statusBox.textContent = "Fetching live data from Google Sheets...";
-        fetch(scriptUrl)
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-          })
-          .then(function (data) {
-            applyLiveSheetPayload(data);
-            statusBox.textContent = "Synced live _Config, tabs & Tutorials successfully!";
-            showToast("Synced live Google Sheets data!");
-            renderHero();
-            renderTabs();
-            renderSectionContent();
-            if (ui.isTeacherView) renderTeacherHeatmap();
-          })
-          .catch(function (err) {
-            statusBox.textContent = "Sync error (" + err.message + "). Verify /exec URL and Web App access permissions.";
-            showToast("Live Sheet Sync failed");
-          });
+        writeStoredUrl(scriptUrl);
+        updateConnectionBanner();
+        fetchLiveFromSheets(false);
       });
 
-      /* Add New Section Modal Wiring */
-      function openAddSectionModal() {
-        document.getElementById("inputNewSecTitle").value = "";
-        document.getElementById("inputNewSecSourceTab").value = "";
-        document.getElementById("inputNewSecItems").value = "";
-        document.getElementById("addSectionModal").classList.remove("hidden");
-        setTimeout(function () { document.getElementById("inputNewSecTitle").focus(); }, 30);
-      }
-
-      function closeAddSectionModal() {
-        document.getElementById("addSectionModal").classList.add("hidden");
-      }
-
-      document.getElementById("btnOpenAddSection").addEventListener("click", openAddSectionModal);
-      document.getElementById("btnTeacherAddSection").addEventListener("click", openAddSectionModal);
-      document.getElementById("btnCloseAddSec").addEventListener("click", closeAddSectionModal);
-      document.getElementById("btnCancelAddSec").addEventListener("click", closeAddSectionModal);
-      document.getElementById("addSectionModal").addEventListener("click", function (e) {
-        if (e.target.id === "addSectionModal") closeAddSectionModal();
-      });
-
-      document.getElementById("formAddSection").addEventListener("submit", function (e) {
-        e.preventDefault();
-        var title = document.getElementById("inputNewSecTitle").value.trim();
-        var srcTab = document.getElementById("inputNewSecSourceTab").value.trim();
-        var rawItems = document.getElementById("inputNewSecItems").value.split(",");
-        var items = [];
-        for (var i = 0; i < rawItems.length; i++) {
-          var trimmed = rawItems[i].trim();
-          if (trimmed) items.push(trimmed);
-        }
-        if (!title || items.length === 0) return;
-
-        var newId = "sec_" + Date.now();
-        appData._Config.push({
-          Section_ID: newId,
-          Title: title,
-          Short_Title: title.length > 16 ? title.slice(0, 16) + "…" : title,
-          Type: "skills_matrix",
-          Source_Tab: srcTab || ("TRACK_" + title.replace(/\s+/g, "_")),
-          Visible: true,
-          Description: "Custom section added to _Config."
-        });
-
-        var records = {};
-        for (var s = 0; s < appData.students.length; s++) {
-          var stName = appData.students[s].name;
-          records[stName] = {};
-          for (var j = 0; j < items.length; j++) {
-            records[stName][items[j]] = false;
-          }
-        }
-
-        appData.sections[newId] = { items: items, records: records };
-        persistAll();
-        closeAddSectionModal();
-
-        ui.activeTab = newId;
-        if (ui.isTeacherView) toggleTeacherView();
-        renderHero();
-        renderTabs();
-        renderSectionContent();
-        showToast("Created section: " + title);
-      });
-
-      /* Sheets Backend & Export Modal Wiring */
+      /* Apps Script Setup Modal Wiring */
       function openBackendModal() {
-        var rows = [];
-        var keys = Object.keys(appData.tutorials);
-        for (var i = 0; i < keys.length; i++) {
-          rows.push({
-            Key: keys[i],
-            Title: keys[i],
-            Updated_At: new Date().toISOString(),
-            HTML_Content: appData.tutorials[keys[i]]
-          });
-        }
-        document.getElementById("exportGuidesJsonBox").textContent = JSON.stringify(rows, null, 2);
         document.getElementById("backendModal").classList.remove("hidden");
       }
 
@@ -2946,10 +2799,6 @@ function readSheetObjects_(sheet) {
         if (e.target.id === "backendModal") closeBackendModal();
       });
 
-      document.getElementById("btnCopyGuidesJson").addEventListener("click", function () {
-        copyElementText("exportGuidesJsonBox", "Copied Tutorial Guides JSON!");
-      });
-
       document.getElementById("btnCopyAppsScript").addEventListener("click", function () {
         copyElementText("appsScriptBox", "Copied Google Apps Script Code.gs!");
       });
@@ -2959,31 +2808,19 @@ function readSheetObjects_(sheet) {
         if (e.key === "Escape") {
           if (!document.getElementById("guideModal").classList.contains("hidden")) closeGuideModal();
           if (!document.getElementById("syncModal").classList.contains("hidden")) closeSyncModal();
-          if (!document.getElementById("addSectionModal").classList.contains("hidden")) closeAddSectionModal();
           if (!document.getElementById("backendModal").classList.contains("hidden")) closeBackendModal();
         }
       });
 
       /* =====================================================================
-         10. INITIAL RENDER & OPTIONAL AUTO-SYNC
+         11. INITIAL RENDER & AUTOMATIC LIVE GOOGLE SHEETS LOAD
          ===================================================================== */
       renderHero();
       renderTabs();
       renderSectionContent();
 
       if (scriptUrl) {
-        fetch(scriptUrl)
-          .then(function (res) { return res.ok ? res.json() : null; })
-          .then(function (data) {
-            if (data && data.ok) {
-              applyLiveSheetPayload(data);
-              renderHero();
-              renderTabs();
-              renderSectionContent();
-              if (ui.isTeacherView) renderTeacherHeatmap();
-            }
-          })
-          .catch(function () { /* Keep local/seed state on silent auto-sync */ });
+        fetchLiveFromSheets(true);
       }
     });
   </script>
