@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>HSC Geography Hub — Geography Skills and Things 2026–27 v1.54</title>
+  <title>HSC Geography Hub — Geography Skills and Things 2026–27 v1.55</title>
+
+  <!-- =======================================================================
+       [SECTION 01] DESIGN SYSTEM & GLOBAL CSS VARIABLES
+       ======================================================================= -->
   <style>
-    /* =====================================================================
-       DESIGN SYSTEM — NAVY (#1E3A4C / #0F2330) & GOLD (#F3B229)
-       Pure Vanilla CSS (Zero External Dependencies)
-       ===================================================================== */
     :root {
       --navy: #1E3A4C;
       --navy-dark: #0F2330;
@@ -35,1064 +35,232 @@
       --shadow-lg: 0 25px 50px -12px rgba(15, 35, 48, 0.35);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background-color: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      background-color: var(--bg); color: var(--text); line-height: 1.5;
+      min-height: 100vh; display: flex; flex-direction: column;
     }
-
-    button, input, select, textarea {
-      font-family: inherit;
-    }
-
+    button, input, select, textarea { font-family: inherit; }
     code {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.85em;
-      background: #F1F5F9;
-      padding: 0.1rem 0.35rem;
-      border-radius: 5px;
-      color: var(--navy-dark);
+      font-size: 0.85em; background: #F1F5F9; padding: 0.1rem 0.35rem;
+      border-radius: 5px; color: var(--navy-dark);
     }
+    .hidden { display: none !important; }
 
-    .hidden {
-      display: none !important;
-    }
-
-    /* =====================================================================
-       TOP HEADER BAR
-       ===================================================================== */
+    /* --- [CSS 01A] TOPBAR & NAVIGATION --- */
     .topbar {
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      background: #FFFFFF;
-      border-bottom: 1px solid var(--border);
-      box-shadow: var(--shadow-sm);
+      position: sticky; top: 0; z-index: 30; background: #FFFFFF;
+      border-bottom: 1px solid var(--border); box-shadow: var(--shadow-sm);
     }
-
     .topbar-inner {
-      max-width: 1280px;
-      margin: 0 auto;
-      padding: 0.75rem 1.25rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
+      max-width: 1280px; margin: 0 auto; padding: 0.75rem 1.25rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem;
     }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
     .brand-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 11px;
+      width: 40px; height: 40px; border-radius: 11px;
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
-      color: var(--gold);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
+      color: var(--gold); display: flex; align-items: center; justify-content: center; flex-shrink: 0;
     }
-
-    .brand-title {
-      font-size: 1.08rem;
-      font-weight: 800;
-      color: var(--navy);
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 0.74rem;
-      color: var(--text-light);
-    }
-
-    .topbar-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.5rem;
-    }
-
+    .brand-title { font-size: 1.08rem; font-weight: 800; color: var(--navy); letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.74rem; color: var(--text-light); }
+    .topbar-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
     .student-picker {
-      display: flex;
-      align-items: center;
-      gap: 0.4rem;
-      background: #F8FAFC;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 0.38rem 0.65rem;
+      display: flex; align-items: center; gap: 0.4rem; background: #F8FAFC;
+      border: 1px solid var(--border); border-radius: 10px; padding: 0.38rem 0.65rem;
     }
-
-    .student-picker label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
-
+    .student-picker label { font-size: 0.75rem; font-weight: 700; color: var(--text-muted); }
     .student-picker select {
-      border: none;
-      background: transparent;
-      font-size: 0.86rem;
-      font-weight: 800;
-      color: var(--navy);
-      cursor: pointer;
-      outline: none;
+      border: none; background: transparent; font-size: 0.86rem; font-weight: 800;
+      color: var(--navy); cursor: pointer; outline: none;
     }
 
-    /* =====================================================================
-       BUTTONS
-       ===================================================================== */
+    /* --- [CSS 01B] BUTTONS --- */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      padding: 0.5rem 0.85rem;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-decoration: none;
-      user-select: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+      padding: 0.5rem 0.85rem; border-radius: 10px; font-size: 0.8rem; font-weight: 700;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.15s ease;
+      text-decoration: none; user-select: none;
     }
+    .btn:active { transform: translateY(1px); }
+    .btn-navy { background: var(--navy); color: #FFFFFF; }
+    .btn-navy:hover { background: var(--navy-dark); }
+    .btn-gold { background: var(--gold); color: var(--navy-dark); }
+    .btn-gold:hover { background: var(--gold-dark); }
+    .btn-outline { background: #FFFFFF; color: var(--navy); border-color: var(--border); }
+    .btn-outline:hover { background: #F8FAFC; border-color: #CBD5E1; }
+    .btn-soft { background: #EEF2F6; color: var(--navy); }
+    .btn-soft:hover { background: var(--navy); color: #FFFFFF; }
+    .btn-emerald { background: var(--emerald-bg); color: #065F46; border-color: var(--emerald-border); }
+    .btn-emerald:hover { background: #D1FAE5; }
+    .btn-danger { background: var(--rose-bg); color: var(--rose); border-color: #FECDD3; }
+    .btn-danger:hover { background: #FFE4E6; }
 
-    .btn:active {
-      transform: translateY(1px);
-    }
-
-    .btn-navy {
-      background: var(--navy);
-      color: #FFFFFF;
-    }
-
-    .btn-navy:hover {
-      background: var(--navy-dark);
-    }
-
-    .btn-gold {
-      background: var(--gold);
-      color: var(--navy-dark);
-    }
-
-    .btn-gold:hover {
-      background: var(--gold-dark);
-    }
-
-    .btn-outline {
-      background: #FFFFFF;
-      color: var(--navy);
-      border-color: var(--border);
-    }
-
-    .btn-outline:hover {
-      background: #F8FAFC;
-      border-color: #CBD5E1;
-    }
-
-    .btn-soft {
-      background: #EEF2F6;
-      color: var(--navy);
-    }
-
-    .btn-soft:hover {
-      background: var(--navy);
-      color: #FFFFFF;
-    }
-
-    .btn-emerald {
-      background: var(--emerald-bg);
-      color: #065F46;
-      border-color: var(--emerald-border);
-    }
-
-    .btn-emerald:hover {
-      background: #D1FAE5;
-    }
-
-    .btn-danger {
-      background: var(--rose-bg);
-      color: var(--rose);
-      border-color: #FECDD3;
-    }
-
-    .btn-danger:hover {
-      background: #FFE4E6;
-    }
-
-    /* =====================================================================
-       MAIN CONTAINER & HERO BANNER
-       ===================================================================== */
-    .container {
-      max-width: 1280px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 1.5rem 1.25rem 3rem;
-      flex: 1;
-    }
-
+    /* --- [CSS 01C] LAYOUT, HERO & RINGS --- */
+    .container { max-width: 1280px; width: 100%; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; flex: 1; }
     .hero {
       background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
-      color: #FFFFFF;
-      border-radius: 18px;
-      padding: 1.75rem;
-      box-shadow: var(--shadow-md);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1.5rem;
-      margin-bottom: 1.5rem;
+      color: #FFFFFF; border-radius: 18px; padding: 1.75rem; box-shadow: var(--shadow-md);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.5rem;
     }
-
-    .hero-left {
-      max-width: 560px;
-    }
-
+    .hero-left { max-width: 560px; }
     .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.12);
-      color: var(--gold);
-      font-size: 0.75rem;
-      font-weight: 700;
-      margin-bottom: 0.75rem;
+      display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.25rem 0.75rem;
+      border-radius: 999px; background: rgba(255, 255, 255, 0.12); color: var(--gold);
+      font-size: 0.75rem; font-weight: 700; margin-bottom: 0.75rem;
     }
-
-    .hero-title {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      margin-bottom: 0.35rem;
-    }
-
-    .hero-desc {
-      font-size: 0.875rem;
-      color: #CBD5E1;
-      margin-bottom: 1rem;
-    }
-
-    .confidence-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.6rem;
-    }
-
-    .confidence-label {
-      font-size: 0.75rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: #CBD5E1;
-    }
-
-    .star-group {
-      display: inline-flex;
-      gap: 0.25rem;
-      background: rgba(255, 255, 255, 0.1);
-      padding: 0.25rem;
-      border-radius: 10px;
-    }
-
+    .hero-title { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 0.35rem; }
+    .hero-desc { font-size: 0.875rem; color: #CBD5E1; margin-bottom: 1rem; }
+    .confidence-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .confidence-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: #CBD5E1; }
+    .star-group { display: inline-flex; gap: 0.25rem; background: rgba(255, 255, 255, 0.1); padding: 0.25rem; border-radius: 10px; }
     .star-btn {
-      width: 30px;
-      height: 30px;
-      border: none;
-      border-radius: 7px;
-      background: transparent;
-      color: #94A3B8;
-      font-size: 1rem;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: all 0.15s ease;
+      width: 30px; height: 30px; border: none; border-radius: 7px; background: transparent;
+      color: #94A3B8; font-size: 1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s ease;
     }
-
-    .star-btn.active {
-      background: var(--gold);
-      color: var(--navy-dark);
-    }
-
-    .confidence-text {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--gold);
-    }
-
-    .hero-rings {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
-      gap: 0.75rem;
-      flex: 1;
-      min-width: 280px;
-      max-width: 560px;
-    }
-
+    .star-btn.active { background: var(--gold); color: var(--navy-dark); }
+    .confidence-text { font-size: 0.78rem; font-weight: 700; color: var(--gold); }
+    .hero-rings { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 0.75rem; flex: 1; min-width: 280px; max-width: 560px; }
     .ring-card {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 14px;
-      padding: 0.75rem;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: #FFFFFF;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px; padding: 0.75rem; display: flex; align-items: center; gap: 0.75rem;
+      color: #FFFFFF; text-align: left; cursor: pointer; transition: all 0.15s ease;
     }
+    .ring-card:hover, .ring-card.active { background: rgba(255, 255, 255, 0.16); border-color: var(--gold); }
+    .ring-svg-wrap { position: relative; width: 54px; height: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .ring-pct { position: absolute; font-size: 0.72rem; font-weight: 800; }
+    .ring-info-title { font-size: 0.8rem; font-weight: 800; line-height: 1.2; }
+    .ring-info-sub { font-size: 0.72rem; color: #CBD5E1; margin-top: 0.15rem; }
 
-    .ring-card:hover, .ring-card.active {
-      background: rgba(255, 255, 255, 0.16);
-      border-color: var(--gold);
-    }
-
-    .ring-svg-wrap {
-      position: relative;
-      width: 54px;
-      height: 54px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .ring-pct {
-      position: absolute;
-      font-size: 0.72rem;
-      font-weight: 800;
-    }
-
-    .ring-info-title {
-      font-size: 0.8rem;
-      font-weight: 800;
-      line-height: 1.2;
-    }
-
-    .ring-info-sub {
-      font-size: 0.72rem;
-      color: #CBD5E1;
-      margin-top: 0.15rem;
-    }
-
-    /* =====================================================================
-       NAVIGATION TABS & SECTION BANNERS
-       ===================================================================== */
+    /* --- [CSS 01D] TABS, OVERVIEW, SKILLS & GI --- */
     .tabs-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding-bottom: 0.85rem;
-      margin-bottom: 1.25rem;
-      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding-bottom: 0.85rem; margin-bottom: 1.25rem; border-bottom: 1px solid var(--border);
     }
-
-    .tabs-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-
+    .tabs-list { display: flex; flex-wrap: wrap; gap: 0.45rem; }
     .tab-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.45rem;
-      padding: 0.5rem 0.85rem;
-      border-radius: 11px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      background: #FFFFFF;
-      color: var(--text-muted);
-      cursor: pointer;
-      transition: all 0.15s ease;
+      display: inline-flex; align-items: center; gap: 0.45rem; padding: 0.5rem 0.85rem;
+      border-radius: 11px; font-size: 0.8rem; font-weight: 700; border: 1px solid var(--border);
+      background: #FFFFFF; color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;
     }
-
-    .tab-btn:hover {
-      background: #F8FAFC;
-      color: var(--navy);
-    }
-
-    .tab-btn.active {
-      background: var(--navy);
-      color: #FFFFFF;
-      border-color: var(--navy);
-    }
-
-    .tab-pill {
-      padding: 0.1rem 0.45rem;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      background: #E2E8F0;
-      color: var(--navy);
-    }
-
-    .tab-btn.active .tab-pill {
-      background: var(--gold);
-      color: var(--navy-dark);
-    }
-
+    .tab-btn:hover { background: #F8FAFC; color: var(--navy); }
+    .tab-btn.active { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .tab-pill { padding: 0.1rem 0.45rem; border-radius: 999px; font-size: 0.7rem; font-weight: 800; background: #E2E8F0; color: var(--navy); }
+    .tab-btn.active .tab-pill { background: var(--gold); color: var(--navy-dark); }
     .section-banner {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.25rem;
-      margin-bottom: 1rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      box-shadow: var(--shadow-sm);
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1rem 1.25rem; margin-bottom: 1rem; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 0.75rem; box-shadow: var(--shadow-sm);
     }
-
-    .section-banner h2 {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--navy);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .section-banner p {
-      font-size: 0.8rem;
-      color: var(--text-light);
-      margin-top: 0.15rem;
-    }
-
-    /* =====================================================================
-       OVERVIEW CARDS, SKILLS GRID & GI TRACKER
-       ===================================================================== */
-    .overview-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-      gap: 1rem;
-    }
-
+    .section-banner h2 { font-size: 1.05rem; font-weight: 800; color: var(--navy); display: inline-flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .section-banner p { font-size: 0.8rem; color: var(--text-light); margin-top: 0.15rem; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 1rem; }
     .overview-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.2rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 1rem;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.2rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between; gap: 1rem;
     }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: #E2E8F0;
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 0.55rem;
-    }
-
-    .progress-fill {
-      height: 100%;
-      background: var(--emerald);
-      border-radius: 999px;
-      transition: width 0.3s ease;
-    }
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
-      gap: 1rem;
-    }
-
+    .progress-track { width: 100%; height: 8px; background: #E2E8F0; border-radius: 999px; overflow: hidden; margin-top: 0.55rem; }
+    .progress-fill { height: 100%; background: var(--emerald); border-radius: 999px; transition: width 0.3s ease; }
+    .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 1rem; }
     .skill-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem;
-      box-shadow: var(--shadow-sm);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.9rem;
-      transition: border-color 0.15s ease;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 1.1rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column;
+      justify-content: space-between; gap: 0.9rem; transition: border-color 0.15s ease;
     }
-
-    .skill-card.mastered {
-      border-color: var(--emerald-border);
-      background: linear-gradient(to bottom, #FFFFFF 0%, #F4FBF8 100%);
-    }
-
-    .skill-card-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .skill-num {
-      font-size: 0.68rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--text-light);
-    }
-
-    .skill-name {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--navy);
-      margin-top: 0.15rem;
-    }
-
+    .skill-card.mastered { border-color: var(--emerald-border); background: linear-gradient(to bottom, #FFFFFF 0%, #F4FBF8 100%); }
+    .skill-card-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.5rem; }
+    .skill-num { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-light); }
+    .skill-name { font-size: 1rem; font-weight: 800; color: var(--navy); margin-top: 0.15rem; }
     .status-toggle {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      padding: 0.3rem 0.65rem;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      cursor: pointer;
-      border: 1px solid transparent;
-      flex-shrink: 0;
+      display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.3rem 0.65rem;
+      border-radius: 999px; font-size: 0.72rem; font-weight: 800; cursor: pointer;
+      border: 1px solid transparent; flex-shrink: 0;
     }
-
-    .status-toggle.is-mastered {
-      background: var(--emerald-bg);
-      color: #065F46;
-      border-color: var(--emerald-border);
-    }
-
-    .status-toggle.is-progress {
-      background: var(--amber-bg);
-      color: #92400E;
-      border-color: var(--amber-border);
-    }
-
-    .dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-    }
-
+    .status-toggle.is-mastered { background: var(--emerald-bg); color: #065F46; border-color: var(--emerald-border); }
+    .status-toggle.is-progress { background: var(--amber-bg); color: #92400E; border-color: var(--amber-border); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; }
     .dot-emerald { background: var(--emerald); }
     .dot-amber { background: var(--amber); }
-
     .guide-trigger-btn {
-      width: 100%;
-      justify-content: space-between;
-      padding: 0.55rem 0.8rem;
-      border-radius: 10px;
-      background: #F1F5F9;
-      color: var(--navy);
-      font-size: 0.78rem;
-      font-weight: 700;
-      border: 1px solid var(--border);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      transition: all 0.15s ease;
+      width: 100%; justify-content: space-between; padding: 0.55rem 0.8rem; border-radius: 10px;
+      background: #F1F5F9; color: var(--navy); font-size: 0.78rem; font-weight: 700;
+      border: 1px solid var(--border); cursor: pointer; display: flex; align-items: center; transition: all 0.15s ease;
     }
-
-    .guide-trigger-btn:hover {
-      background: var(--navy);
-      color: #FFFFFF;
-      border-color: var(--navy);
-    }
-
-    .guide-badge-ready {
-      padding: 0.12rem 0.45rem;
-      border-radius: 999px;
-      font-size: 0.68rem;
-      font-weight: 800;
-      background: var(--emerald-bg);
-      color: #065F46;
-      border: 1px solid var(--emerald-border);
-    }
-
-    .guide-badge-blank {
-      font-size: 0.7rem;
-      opacity: 0.75;
-    }
-
-    .gi-box {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      margin-bottom: 1.25rem;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .gi-grid-inputs {
-      display: grid;
-      grid-template-columns: 1fr 2fr;
-      gap: 1rem;
-      margin-top: 0.85rem;
-    }
-
-    @media (max-width: 768px) {
-      .gi-grid-inputs {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .field-label {
-      display: block;
-      font-size: 0.72rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-light);
-      margin-bottom: 0.3rem;
-    }
-
-    .text-input {
-      width: 100%;
-      padding: 0.55rem 0.75rem;
-      border-radius: 10px;
-      border: 1px solid #CBD5E1;
-      font-size: 0.85rem;
-      color: var(--text);
-      background: #F8FAFC;
-    }
-
-    .text-input:focus {
-      outline: none;
-      background: #FFFFFF;
-      border-color: var(--navy);
-    }
-
-    .milestones-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-      gap: 0.75rem;
-    }
-
+    .guide-trigger-btn:hover { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .guide-badge-ready { padding: 0.12rem 0.45rem; border-radius: 999px; font-size: 0.68rem; font-weight: 800; background: var(--emerald-bg); color: #065F46; border: 1px solid var(--emerald-border); }
+    .guide-badge-blank { font-size: 0.7rem; opacity: 0.75; }
+    .gi-box { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem; margin-bottom: 1.25rem; box-shadow: var(--shadow-sm); }
+    .gi-grid-inputs { display: grid; grid-template-columns: 1fr 2fr; gap: 1rem; margin-top: 0.85rem; }
+    @media (max-width: 768px) { .gi-grid-inputs { grid-template-columns: 1fr; } }
+    .field-label { display: block; font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-light); margin-bottom: 0.3rem; }
+    .text-input { width: 100%; padding: 0.55rem 0.75rem; border-radius: 10px; border: 1px solid #CBD5E1; font-size: 0.85rem; color: var(--text); background: #F8FAFC; }
+    .text-input:focus { outline: none; background: #FFFFFF; border-color: var(--navy); }
+    .milestones-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0.75rem; }
     .milestone-btn {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.85rem 1rem;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-      text-align: left;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 0.85rem 1rem;
+      display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; text-align: left; cursor: pointer; transition: all 0.15s ease;
     }
+    .milestone-btn.done { background: #F4FBF8; border-color: var(--emerald-border); }
+    .milestone-num { width: 28px; height: 28px; border-radius: 50%; background: #E2E8F0; color: var(--navy); font-size: 0.75rem; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .milestone-btn.done .milestone-num { background: var(--emerald); color: #FFFFFF; }
 
-    .milestone-btn.done {
-      background: #F4FBF8;
-      border-color: var(--emerald-border);
-    }
+    /* --- [CSS 01E] TEACHER HEATMAP --- */
+    .heatmap-card { background: #FFFFFF; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+    .table-scroll { overflow-x: auto; }
+    table.heatmap-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+    table.heatmap-table th { background: var(--navy); color: #FFFFFF; padding: 0.75rem 0.5rem; font-weight: 700; text-align: center; border-right: 1px solid rgba(255, 255, 255, 0.1); white-space: nowrap; }
+    table.heatmap-table th.sticky-col, table.heatmap-table td.sticky-col { position: sticky; left: 0; z-index: 2; text-align: left; padding-left: 1rem; padding-right: 1rem; }
+    table.heatmap-table th.sticky-col { background: var(--navy-dark); }
+    table.heatmap-table td.sticky-col { background: #FFFFFF; font-weight: 800; color: var(--navy); border-right: 1px solid var(--border); }
+    table.heatmap-table tr.avg-row td { background: #F1F5F9; font-weight: 800; padding: 0.55rem; text-align: center; border-bottom: 2px solid var(--border); }
+    table.heatmap-table tr.avg-row td.sticky-col { background: #F1F5F9; text-align: left; }
+    table.heatmap-table tbody tr { border-bottom: 1px solid #F1F5F9; }
+    table.heatmap-table tbody tr:hover td { background: #F8FAFC; }
+    table.heatmap-table td { padding: 0.45rem; text-align: center; }
+    .cell-toggle { width: 26px; height: 26px; border-radius: 6px; border: none; font-weight: 800; cursor: pointer; }
+    .cell-toggle.done { background: var(--emerald); color: #FFFFFF; }
+    .cell-toggle.todo { background: #E2E8F0; color: #94A3B8; }
 
-    .milestone-num {
-      width: 28px;
-      height: 28px;
-      border-radius: 50%;
-      background: #E2E8F0;
-      color: var(--navy);
-      font-size: 0.75rem;
-      font-weight: 800;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .milestone-btn.done .milestone-num {
-      background: var(--emerald);
-      color: #FFFFFF;
-    }
-
-    /* =====================================================================
-       TEACHER COHORT HEATMAP
-       ===================================================================== */
-    .heatmap-card {
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      overflow: hidden;
-      box-shadow: var(--shadow-sm);
-    }
-
-    .table-scroll {
-      overflow-x: auto;
-    }
-
-    table.heatmap-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.78rem;
-    }
-
-    table.heatmap-table th {
-      background: var(--navy);
-      color: #FFFFFF;
-      padding: 0.75rem 0.5rem;
-      font-weight: 700;
-      text-align: center;
-      border-right: 1px solid rgba(255, 255, 255, 0.1);
-      white-space: nowrap;
-    }
-
-    table.heatmap-table th.sticky-col,
-    table.heatmap-table td.sticky-col {
-      position: sticky;
-      left: 0;
-      z-index: 2;
-      text-align: left;
-      padding-left: 1rem;
-      padding-right: 1rem;
-    }
-
-    table.heatmap-table th.sticky-col {
-      background: var(--navy-dark);
-    }
-
-    table.heatmap-table td.sticky-col {
-      background: #FFFFFF;
-      font-weight: 800;
-      color: var(--navy);
-      border-right: 1px solid var(--border);
-    }
-
-    table.heatmap-table tr.avg-row td {
-      background: #F1F5F9;
-      font-weight: 800;
-      padding: 0.55rem;
-      text-align: center;
-      border-bottom: 2px solid var(--border);
-    }
-
-    table.heatmap-table tr.avg-row td.sticky-col {
-      background: #F1F5F9;
-      text-align: left;
-    }
-
-    table.heatmap-table tbody tr {
-      border-bottom: 1px solid #F1F5F9;
-    }
-
-    table.heatmap-table tbody tr:hover td {
-      background: #F8FAFC;
-    }
-
-    table.heatmap-table td {
-      padding: 0.45rem;
-      text-align: center;
-    }
-
-    .cell-toggle {
-      width: 26px;
-      height: 26px;
-      border-radius: 6px;
-      border: none;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .cell-toggle.done {
-      background: var(--emerald);
-      color: #FFFFFF;
-    }
-
-    .cell-toggle.todo {
-      background: #E2E8F0;
-      color: #94A3B8;
-    }
-
-    /* =====================================================================
-       MODALS & RICH TEXT SANDBOX
-       ===================================================================== */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(15, 35, 48, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-
-    .modal-window {
-      background: #FFFFFF;
-      border-radius: 18px;
-      width: 100%;
-      max-width: 880px;
-      max-height: 92vh;
-      display: flex;
-      flex-direction: column;
-      box-shadow: var(--shadow-lg);
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .modal-window.modal-sm {
-      max-width: 520px;
-    }
-
-    .modal-header {
-      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%);
-      color: #FFFFFF;
-      padding: 1rem 1.35rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .modal-header h3 {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    .mode-switch {
-      display: inline-flex;
-      background: rgba(255, 255, 255, 0.12);
-      padding: 0.25rem;
-      border-radius: 10px;
-      gap: 0.25rem;
-    }
-
-    .mode-btn {
-      padding: 0.35rem 0.75rem;
-      border-radius: 8px;
-      border: none;
-      font-size: 0.76rem;
-      font-weight: 800;
-      cursor: pointer;
-      background: transparent;
-      color: #FFFFFF;
-    }
-
-    .mode-btn.active {
-      background: var(--gold);
-      color: var(--navy-dark);
-    }
-
-    .close-x {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      border: none;
-      background: rgba(255, 255, 255, 0.14);
-      color: #FFFFFF;
-      font-size: 1rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .close-x:hover {
-      background: rgba(255, 255, 255, 0.25);
-    }
-
-    .editor-toolbar {
-      background: #F8FAFC;
-      border-bottom: 1px solid var(--border);
-      padding: 0.65rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.35rem;
-    }
-
-    .tool-btn {
-      padding: 0.35rem 0.6rem;
-      border-radius: 7px;
-      border: 1px solid #CBD5E1;
-      background: #FFFFFF;
-      color: var(--navy);
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .tool-btn:hover {
-      background: #E2E8F0;
-    }
-
-    .tool-btn.primary {
-      background: var(--navy);
-      color: #FFFFFF;
-      border-color: var(--navy);
-    }
-
-    .url-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.4rem;
-      padding-top: 0.35rem;
-      border-top: 1px dashed #CBD5E1;
-    }
-
-    .modal-body {
-      padding: 1.25rem;
-      overflow-y: auto;
-      flex: 1;
-      background: #F8FAFC;
-    }
-
-    .rich-canvas {
-      min-height: 290px;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
-      border-radius: 12px;
-      padding: 1.15rem;
-      font-size: 0.92rem;
-      line-height: 1.65;
-      color: var(--text);
-      outline: none;
-    }
-
-    .rich-canvas:focus {
-      border-color: var(--navy);
-      box-shadow: 0 0 0 3px rgba(30, 58, 76, 0.12);
-    }
-
-    .rich-canvas:empty::before {
-      content: attr(data-placeholder);
-      color: #94A3B8;
-      pointer-events: none;
-    }
-
-    .rich-canvas h2, .preview-canvas h2 {
-      font-size: 1.28rem;
-      font-weight: 800;
-      color: var(--navy);
-      margin: 0.7rem 0 0.35rem;
-    }
-
-    .rich-canvas h3, .preview-canvas h3 {
-      font-size: 1.06rem;
-      font-weight: 700;
-      color: var(--navy);
-      margin: 0.55rem 0 0.3rem;
-    }
-
-    .rich-canvas ul, .preview-canvas ul,
-    .rich-canvas ol, .preview-canvas ol {
-      padding-left: 1.5rem;
-      margin: 0.5rem 0;
-    }
-
-    .rich-canvas img, .preview-canvas img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      margin: 0.65rem 0;
-      display: block;
-    }
-
-    .callout-box {
-      background: #FFFBEB;
-      border-left: 4px solid var(--gold);
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      margin: 0.75rem 0;
-      color: var(--navy);
-    }
-
-    .preview-canvas {
-      min-height: 240px;
-      background: #FFFFFF;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.2rem;
-      font-size: 0.92rem;
-      line-height: 1.65;
-    }
-
-    .modal-footer {
-      padding: 0.85rem 1.35rem;
-      background: #FFFFFF;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .code-box {
-      background: var(--navy-dark);
-      color: #6EE7B7;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.75rem;
-      padding: 1rem;
-      border-radius: 10px;
-      overflow-x: auto;
-      white-space: pre;
-      line-height: 1.5;
-    }
-
-    /* =====================================================================
-       TOAST NOTIFICATIONS
-       ===================================================================== */
-    .toast-stack {
-      position: fixed;
-      bottom: 1.25rem;
-      right: 1.25rem;
-      z-index: 200;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-      pointer-events: none;
-    }
-
-    .toast {
-      background: var(--navy-dark);
-      color: #FFFFFF;
-      border-left: 4px solid var(--gold);
-      padding: 0.65rem 1rem;
-      border-radius: 10px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      box-shadow: var(--shadow-md);
-    }
+    /* --- [CSS 01F] MODALS, SANDBOX & TOASTS --- */
+    .modal-overlay { position: fixed; inset: 0; z-index: 100; background: rgba(15, 35, 48, 0.65); display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-window { background: #FFFFFF; border-radius: 18px; width: 100%; max-width: 880px; max-height: 92vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg); overflow: hidden; border: 1px solid var(--border); }
+    .modal-window.modal-sm { max-width: 520px; }
+    .modal-header { background: linear-gradient(135deg, var(--navy) 0%, var(--navy-dark) 100%); color: #FFFFFF; padding: 1rem 1.35rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .modal-header h3 { font-size: 1.15rem; font-weight: 800; }
+    .mode-switch { display: inline-flex; background: rgba(255, 255, 255, 0.12); padding: 0.25rem; border-radius: 10px; gap: 0.25rem; }
+    .mode-btn { padding: 0.35rem 0.75rem; border-radius: 8px; border: none; font-size: 0.76rem; font-weight: 800; cursor: pointer; background: transparent; color: #FFFFFF; }
+    .mode-btn.active { background: var(--gold); color: var(--navy-dark); }
+    .close-x { width: 32px; height: 32px; border-radius: 8px; border: none; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-size: 1rem; font-weight: 800; cursor: pointer; }
+    .close-x:hover { background: rgba(255, 255, 255, 0.25); }
+    .editor-toolbar { background: #F8FAFC; border-bottom: 1px solid var(--border); padding: 0.65rem 1.25rem; display: flex; flex-direction: column; gap: 0.5rem; }
+    .toolbar-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+    .tool-btn { padding: 0.35rem 0.6rem; border-radius: 7px; border: 1px solid #CBD5E1; background: #FFFFFF; color: var(--navy); font-size: 0.75rem; font-weight: 700; cursor: pointer; }
+    .tool-btn:hover { background: #E2E8F0; }
+    .tool-btn.primary { background: var(--navy); color: #FFFFFF; border-color: var(--navy); }
+    .url-bar { display: flex; flex-wrap: wrap; gap: 0.4rem; padding-top: 0.35rem; border-top: 1px dashed #CBD5E1; }
+    .modal-body { padding: 1.25rem; overflow-y: auto; flex: 1; background: #F8FAFC; }
+    .rich-canvas { min-height: 290px; background: #FFFFFF; border: 1px solid #CBD5E1; border-radius: 12px; padding: 1.15rem; font-size: 0.92rem; line-height: 1.65; color: var(--text); outline: none; }
+    .rich-canvas:focus { border-color: var(--navy); box-shadow: 0 0 0 3px rgba(30, 58, 76, 0.12); }
+    .rich-canvas:empty::before { content: attr(data-placeholder); color: #94A3B8; pointer-events: none; }
+    .rich-canvas h2, .preview-canvas h2 { font-size: 1.28rem; font-weight: 800; color: var(--navy); margin: 0.7rem 0 0.35rem; }
+    .rich-canvas h3, .preview-canvas h3 { font-size: 1.06rem; font-weight: 700; color: var(--navy); margin: 0.55rem 0 0.3rem; }
+    .rich-canvas ul, .preview-canvas ul, .rich-canvas ol, .preview-canvas ol { padding-left: 1.5rem; margin: 0.5rem 0; }
+    .rich-canvas img, .preview-canvas img { max-width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--border); margin: 0.65rem 0; display: block; }
+    .callout-box { background: #FFFBEB; border-left: 4px solid var(--gold); padding: 0.75rem 1rem; border-radius: 8px; margin: 0.75rem 0; color: var(--navy); }
+    .preview-canvas { min-height: 240px; background: #FFFFFF; border: 1px solid var(--border); border-radius: 12px; padding: 1.2rem; font-size: 0.92rem; line-height: 1.65; }
+    .modal-footer { padding: 0.85rem 1.35rem; background: #FFFFFF; border-top: 1px solid var(--border); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+    .code-box { background: var(--navy-dark); color: #6EE7B7; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 0.75rem; padding: 1rem; border-radius: 10px; overflow-x: auto; white-space: pre; line-height: 1.5; }
+    .toast-stack { position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 200; display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
+    .toast { background: var(--navy-dark); color: #FFFFFF; border-left: 4px solid var(--gold); padding: 0.65rem 1rem; border-radius: 10px; font-size: 0.8rem; font-weight: 700; box-shadow: var(--shadow-md); }
   </style>
 </head>
 <body>
 
-  <!-- =====================================================================
-       1. TOP HEADER BAR
-       ===================================================================== -->
+  <!-- =======================================================================
+       [SECTION 02] HTML: TOP HEADER BAR
+       ======================================================================= -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="brand">
@@ -1109,36 +277,22 @@
       </div>
 
       <div class="topbar-controls">
-        <button type="button" id="btnQuickRefresh" class="btn btn-emerald" title="Reload live data from Google Sheets">
-          ↻ Sync Now
-        </button>
-
-        <button type="button" id="btnOpenSyncModal" class="btn btn-outline">
-          Web App URL
-        </button>
-
-        <button type="button" id="btnOpenBackendModal" class="btn btn-outline">
-          Apps Script (Code.gs)
-        </button>
-
+        <button type="button" id="btnQuickRefresh" class="btn btn-emerald" title="Reload live data from Google Sheets">↻ Sync Now</button>
+        <button type="button" id="btnOpenSyncModal" class="btn btn-outline">Web App URL</button>
+        <button type="button" id="btnOpenBackendModal" class="btn btn-outline">Apps Script (Code.gs)</button>
         <div id="studentPickerWrap" class="student-picker">
           <label for="studentSelect">Student:</label>
           <select id="studentSelect"></select>
         </div>
-
-        <button type="button" id="btnToggleTeacherView" class="btn btn-navy">
-          Teacher Cohort Heatmap
-        </button>
+        <button type="button" id="btnToggleTeacherView" class="btn btn-navy">Teacher Cohort Heatmap</button>
       </div>
     </div>
   </header>
 
-  <!-- =====================================================================
-       2. MAIN CONTAINER (STUDENT VIEW + TEACHER COHORT HEATMAP)
-       ===================================================================== -->
+  <!-- =======================================================================
+       [SECTION 03] HTML: MAIN CONTAINER (STUDENT VIEW + TEACHER HEATMAP)
+       ======================================================================= -->
   <main class="container">
-
-    <!-- CONNECTION NOTICE BANNER (Shown when no /exec URL is configured yet) -->
     <div id="connectionBanner" class="section-banner" style="background:#FFFBEB; border-color:#FDE68A;">
       <div>
         <h2 style="color:#92400E;">Google Sheets Not Connected Yet</h2>
@@ -1147,7 +301,6 @@
       <button type="button" id="btnBannerConnect" class="btn btn-navy">Connect Web App URL</button>
     </div>
 
-    <!-- STUDENT VIEW -->
     <div id="studentView">
       <section class="hero">
         <div class="hero-left">
@@ -1166,7 +319,6 @@
             <span class="confidence-text" id="confidenceDesc">4/5 — Exam Ready</span>
           </div>
         </div>
-
         <div class="hero-rings" id="heroRings"></div>
       </section>
 
@@ -1177,7 +329,6 @@
       <div id="sectionContent"></div>
     </div>
 
-    <!-- TEACHER COHORT HEATMAP VIEW -->
     <div id="teacherView" class="hidden">
       <div class="section-banner">
         <div>
@@ -1188,31 +339,25 @@
           <input type="text" id="cohortFilterInput" class="text-input" style="width:180px;" placeholder="Filter student..." />
         </div>
       </div>
-
       <div id="weakSpotAlert" class="section-banner" style="background:#FFFBEB; border-color:#FDE68A;"></div>
-
       <div class="heatmap-card">
         <div class="table-scroll">
           <table class="heatmap-table" id="heatmapTable"></table>
         </div>
       </div>
     </div>
-
   </main>
 
-  <!-- =====================================================================
-       3. TUTORIAL GUIDE SANDBOX MODAL
-       ===================================================================== -->
+  <!-- =======================================================================
+       [SECTION 04] HTML: TUTORIAL GUIDE SANDBOX MODAL
+       ======================================================================= -->
   <div id="guideModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideModalHeading">
     <div class="modal-window">
       <div class="modal-header">
         <div>
-          <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--gold);">
-            Tutorial Guide Sandbox
-          </div>
+          <div style="font-size:0.7rem; font-weight:800; text-transform:uppercase; letter-spacing:0.05em; color:var(--gold);">Tutorial Guide Sandbox</div>
           <h3 id="guideModalHeading">Skill Title</h3>
         </div>
-
         <div style="display:flex; align-items:center; gap:0.5rem;">
           <div class="mode-switch">
             <button type="button" id="btnModeEdit" class="mode-btn active">Edit Sandbox</button>
@@ -1232,19 +377,14 @@
           <button type="button" class="tool-btn" data-cmd="insertOrderedList">1. Numbered</button>
           <button type="button" id="btnInsertCallout" class="tool-btn">+ Callout</button>
           <button type="button" class="tool-btn" data-cmd="removeFormat">Clear Format</button>
-
           <span style="width:1px; height:20px; background:#CBD5E1; margin:0 0.25rem;"></span>
-
           <label class="tool-btn primary" style="cursor:pointer;">
             Upload Image
             <input type="file" id="inputUploadImage" accept="image/*" class="hidden" />
           </label>
-
           <button type="button" id="btnToggleUrlBar" class="tool-btn">+ Image URL</button>
-
           <span style="font-size:0.72rem; color:#64748B; margin-left:0.25rem;">Paste screenshots (Ctrl+V / Cmd+V)</span>
         </div>
-
         <div id="imageUrlBar" class="url-bar hidden">
           <input type="text" id="inputImageUrl" class="text-input" style="flex:1; min-width:200px;" placeholder="Paste image URL (https://...)..." />
           <input type="text" id="inputImageCaption" class="text-input" style="width:190px;" placeholder="Optional caption..." />
@@ -1254,14 +394,8 @@
 
       <div class="modal-body">
         <div id="editSandboxPane">
-          <div
-            id="richEditorCanvas"
-            class="rich-canvas"
-            contenteditable="true"
-            data-placeholder="Write tutorial notes, formulas, steps, or insert/paste diagrams here..."
-          ></div>
+          <div id="richEditorCanvas" class="rich-canvas" contenteditable="true" data-placeholder="Write tutorial notes, formulas, steps, or insert/paste diagrams here..."></div>
         </div>
-
         <div id="previewSandboxPane" class="hidden">
           <div id="previewSandboxCanvas" class="preview-canvas"></div>
         </div>
@@ -1269,14 +403,9 @@
 
       <div class="modal-footer">
         <div style="display:flex; gap:0.5rem; flex-wrap:wrap;">
-          <button type="button" id="btnClearGuide" class="btn btn-danger">
-            Clear Guide
-          </button>
-          <button type="button" id="btnResetSeedGuide" class="btn btn-outline">
-            Reset to Sheet Note
-          </button>
+          <button type="button" id="btnClearGuide" class="btn btn-danger">Clear Guide</button>
+          <button type="button" id="btnResetSeedGuide" class="btn btn-outline">Reset to Sheet Note</button>
         </div>
-
         <div style="display:flex; align-items:center; gap:0.5rem;">
           <span id="guideSaveIndicator" style="font-size:0.76rem; font-weight:800; color:#065F46;"></span>
           <button type="button" id="btnFooterCloseGuide" class="btn btn-outline">Close</button>
@@ -1286,9 +415,9 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       4. LIVE APPS SCRIPT SYNC MODAL (#syncModal)
-       ===================================================================== -->
+  <!-- =======================================================================
+       [SECTION 05] HTML: SYNC & APPS SCRIPT SETUP MODALS
+       ======================================================================= -->
   <div id="syncModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="syncModalHeading">
     <div class="modal-window modal-sm">
       <div class="modal-header">
@@ -1320,9 +449,6 @@
     </div>
   </div>
 
-  <!-- =====================================================================
-       5. APPS SCRIPT SETUP MODAL (#backendModal)
-       ===================================================================== -->
   <div id="backendModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="backendModalHeading">
     <div class="modal-window">
       <div class="modal-header">
@@ -1336,10 +462,9 @@
         <div style="background:#FFFFFF; border:1px solid var(--border); border-radius:10px; padding:0.85rem 1rem; font-size:0.8rem; color:var(--text-muted);">
           <strong style="color:var(--navy);">Clean <code>_Config</code> Tab Setup:</strong> Keep only tracker sections in <code>_Config</code> (e.g., <code>skills | Geographical Skills | skills_matrix | Sheet1 | TRUE</code> and <code>gi | Geographical Investigation | gi_tracker | GI | TRUE</code>). All 14 tutorial guides live inside the <code>Tutorials</code> tab and open from each skill card.
         </div>
-
         <div>
           <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
-            <strong style="font-size:0.85rem; color:var(--navy);">Copy-Ready <code>Code.gs</code> (Supports <code>doGet</code> + <code>updateCell</code>, <code>updateConfidence</code> &amp; <code>saveTutorial</code>)</strong>
+            <strong style="font-size:0.85rem; color:var(--navy);">Copy-Ready <code>Code.gs</code></strong>
             <button type="button" id="btnCopyAppsScript" class="btn btn-navy">Copy Code.gs</button>
           </div>
           <div id="appsScriptBox" class="code-box" style="max-height:330px;">function doGet(e) {
@@ -1484,44 +609,30 @@ function readSheetObjects_(sheet) {
     </div>
   </div>
 
-  <!-- TOAST STACK -->
   <div id="toastStack" class="toast-stack"></div>
 
   <script>
     document.addEventListener("DOMContentLoaded", function () {
       /* =====================================================================
-         1. APPS SCRIPT WEB APP URL CONFIGURATION
-            Paste your deployed /exec URL below for permanent GitHub Pages use,
-            or save it via the "Web App URL" button in the top bar.
+         [JS 01] CONFIGURATION & URL STORAGE
          ===================================================================== */
       var DEFAULT_SCRIPT_URL = "";
       var SCRIPT_URL_STORAGE_KEY = "hsc_geo_hub_exec_url";
 
       function readStoredUrl() {
-        try {
-          return window.localStorage.getItem(SCRIPT_URL_STORAGE_KEY) || "";
-        } catch (err) {
-          return "";
-        }
+        try { return window.localStorage.getItem(SCRIPT_URL_STORAGE_KEY) || ""; }
+        catch (err) { return ""; }
       }
-
       function writeStoredUrl(url) {
         try {
-          if (url) {
-            window.localStorage.setItem(SCRIPT_URL_STORAGE_KEY, url);
-          } else {
-            window.localStorage.removeItem(SCRIPT_URL_STORAGE_KEY);
-          }
-        } catch (err) {
-          /* Ignore storage errors in restricted frames */
-        }
+          if (url) window.localStorage.setItem(SCRIPT_URL_STORAGE_KEY, url);
+          else window.localStorage.removeItem(SCRIPT_URL_STORAGE_KEY);
+        } catch (err) { /* Ignore storage errors */ }
       }
-
       var scriptUrl = (readStoredUrl() || DEFAULT_SCRIPT_URL || "").trim();
 
       /* =====================================================================
-         2. IN-MEMORY FALLBACK PREVIEW DATA ("Geography Skills and Things 2026-27")
-            Never written to localStorage — Google Sheets is the source of truth.
+         [JS 02] SEED TUTORIALS & FALLBACK PREVIEW DATA
          ===================================================================== */
       var SEED_TUTORIALS = {
         "Distance": "<h2>Distance</h2><p>Source tab: <code>Sheet2</code> — Map &amp; scale distance workflow.</p><ol><li>Measure the distance between the two points using a ruler or string.</li><li>Multiply by the scale (for a ratio scale, work in centimetres first; for a linear scale, work out what 1 cm represents).</li><li>This gives the ground distance in cm.</li><li>Convert to the required measurement unit (metres or kilometres).</li></ol><div class=\"callout-box\"><strong>Check:</strong> Always state the final unit (m or km) clearly.</div>",
@@ -1542,67 +653,22 @@ function readSheetObjects_(sheet) {
 
       var appData = {
         _Config: [
-          {
-            Section_ID: "skills",
-            Title: "Geographical Skills",
-            Short_Title: "Skills (14)",
-            Type: "skills_matrix",
-            Source_Tab: "Sheet1",
-            Visible: true,
-            Description: "Stage 6 topographic, synoptic, statistical & spatial skills (Sheet1)."
-          },
-          {
-            Section_ID: "gi",
-            Title: "Geographical Investigation",
-            Short_Title: "GI Project",
-            Type: "gi_tracker",
-            Source_Tab: "GI",
-            Visible: true,
-            Description: "Individual fieldwork inquiry question & 11 research milestones (GI tab)."
-          }
+          { Section_ID: "skills", Title: "Geographical Skills", Short_Title: "Skills (14)", Type: "skills_matrix", Source_Tab: "Sheet1", Visible: true, Description: "Stage 6 topographic, synoptic, statistical & spatial skills (Sheet1)." },
+          { Section_ID: "gi", Title: "Geographical Investigation", Short_Title: "GI Project", Type: "gi_tracker", Source_Tab: "GI", Visible: true, Description: "Individual fieldwork inquiry question & 11 research milestones (GI tab)." }
         ],
-
         students: [
-          { name: "Dimitri", confidence: 4 },
-          { name: "Ali", confidence: 4 },
-          { name: "Abbi", confidence: 5 },
-          { name: "Sarah", confidence: 4 },
-          { name: "Harrison", confidence: 3 },
-          { name: "Christy", confidence: 4 },
-          { name: "Ava", confidence: 5 },
-          { name: "Evie", confidence: 3 },
-          { name: "Jacob", confidence: 3 },
-          { name: "Caitlin", confidence: 4 },
-          { name: "Matthew", confidence: 2 },
-          { name: "Hazel", confidence: 4 },
-          { name: "Aidyn", confidence: 3 },
-          { name: "Noah", confidence: 4 },
-          { name: "Dylan", confidence: 3 },
-          { name: "Kyan", confidence: 4 },
-          { name: "Jesse", confidence: 3 },
-          { name: "Amelia", confidence: 5 },
+          { name: "Dimitri", confidence: 4 }, { name: "Ali", confidence: 4 }, { name: "Abbi", confidence: 5 },
+          { name: "Sarah", confidence: 4 }, { name: "Harrison", confidence: 3 }, { name: "Christy", confidence: 4 },
+          { name: "Ava", confidence: 5 }, { name: "Evie", confidence: 3 }, { name: "Jacob", confidence: 3 },
+          { name: "Caitlin", confidence: 4 }, { name: "Matthew", confidence: 2 }, { name: "Hazel", confidence: 4 },
+          { name: "Aidyn", confidence: 3 }, { name: "Noah", confidence: 4 }, { name: "Dylan", confidence: 3 },
+          { name: "Kyan", confidence: 4 }, { name: "Jesse", confidence: 3 }, { name: "Amelia", confidence: 5 },
           { name: "Teagan", confidence: 4 }
         ],
-
         sections: {
           skills: {
             sourceTab: "Sheet1",
-            items: [
-              "Distance",
-              "Contour",
-              "Local Relief",
-              "Aspect",
-              "Density",
-              "Gradient",
-              "Vertical Exaggeration",
-              "Sight lines",
-              "Transects",
-              "Weather",
-              "Scale",
-              "Ternary",
-              "Precis",
-              "Shadow/time"
-            ],
+            items: ["Distance","Contour","Local Relief","Aspect","Density","Gradient","Vertical Exaggeration","Sight lines","Transects","Weather","Scale","Ternary","Precis","Shadow/time"],
             records: {
               "Dimitri":  { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": false, "Ternary": false, "Precis": false, "Shadow/time": false },
               "Ali":      { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": true, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
@@ -1625,42 +691,15 @@ function readSheetObjects_(sheet) {
               "Teagan":   { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false }
             }
           },
-
           gi: {
             sourceTab: "GI",
-            items: [
-              "Inquiry Question",
-              "Aims (2-4)",
-              "Hypotheses (for each aim)",
-              "Methodology",
-              "Ethical considerations",
-              "Primary Data",
-              "Secondary Data",
-              "Data presented",
-              "Findings synthesised",
-              "Conclusions",
-              "Personal research evaluation"
-            ],
+            items: ["Inquiry Question","Aims (2-4)","Hypotheses (for each aim)","Methodology","Ethical considerations","Primary Data","Secondary Data","Data presented","Findings synthesised","Conclusions","Personal research evaluation"],
             projects: {
               "Dimitri":  { topic: "Walkability and pedestrian safety", inquiryQuestion: "To what extent does streetscape design affect pedestrian safety and walkability in local commercial centres?" },
               "Ali":      { topic: "Floodplain development in Camden", inquiryQuestion: "How is floodplain development affecting communities and urban resilience in Camden?" },
               "Abbi":     { topic: "A Weekend In Winter - Weather Observation", inquiryQuestion: "How do synoptic pressure systems influence local microclimate conditions over a winter weekend?" },
               "Sarah":    { topic: "Urban renewal and demographic change", inquiryQuestion: "How has medium-density urban consolidation altered community character and housing affordability?" },
-              "Harrison": { topic: "Impact of the new WSI airport on local communities", inquiryQuestion: "What are the perceived socio-economic and environmental impacts of the Western Sydney International Airport on surrounding communities?" },
-              "Christy":  { topic: "Public green space accessibility", inquiryQuestion: "To what extent do local parks and riparian corridors improve community wellbeing?" },
-              "Ava":      { topic: "Retail vitality and commuter patterns", inquiryQuestion: "How have changing transport networks influenced commercial vacancy rates in suburban town centres?" },
-              "Evie":     { topic: "Active transport and cycleway connectivity", inquiryQuestion: "What spatial barriers limit commuter uptake of local cycleway infrastructure?" },
-              "Jacob":    { topic: "Bushfire hazard at the urban-bushland interface", inquiryQuestion: "How do slope aspect and fuel load influence bushfire risk along the urban edge?" },
-              "Caitlin":  { topic: "Local council waste and recycling effectiveness", inquiryQuestion: "How effective are local FOGO initiatives in reducing household landfill waste?" },
-              "Matthew":  { topic: "Traffic congestion around rapid transit hubs", inquiryQuestion: "How does proximity to rail stations influence peak-hour commuter mode share?" },
-              "Hazel":    { topic: "Estuarine mangrove health and urban runoff", inquiryQuestion: "How does stormwater proximity affect mangrove density and water turbidity?" },
-              "Aidyn":    { topic: "Suburban infill and surface permeability", inquiryQuestion: "How does increasing lot coverage affect stormwater runoff in new housing estates?" },
-              "Noah":     { topic: "Coastal erosion and headland management", inquiryQuestion: "How effective are local coastal management strategies in mitigating cliff and beach erosion?" },
-              "Dylan":    { topic: "Commuter parking and rail accessibility", inquiryQuestion: "To what extent does station parking capacity constrain public transport patronage?" },
-              "Kyan":     { topic: "Riparian vegetation corridors and biodiversity", inquiryQuestion: "How effectively do native creek corridors support local bird biodiversity?" },
-              "Jesse":    { topic: "Main-street pedestrian footfall", inquiryQuestion: "What spatial factors influence pedestrian movement across local retail strips?" },
-              "Amelia":   { topic: "Rooftop solar adoption across suburbs", inquiryQuestion: "How do housing tenure and income correlate with residential solar uptake?" },
-              "Teagan":   { topic: "Urban wetland water quality", inquiryQuestion: "How does proximity to arterial roads affect macroinvertebrate health in urban wetlands?" }
+              "Harrison": { topic: "Impact of the new WSI airport on local communities", inquiryQuestion: "What are the perceived socio-economic and environmental impacts of the Western Sydney International Airport on surrounding communities?" }
             },
             records: {
               "Dimitri":  { "Inquiry Question": true, "Aims (2-4)": true, "Hypotheses (for each aim)": true, "Methodology": true, "Ethical considerations": true, "Primary Data": true, "Secondary Data": true, "Data presented": true, "Findings synthesised": true, "Conclusions": false, "Personal research evaluation": false },
@@ -1671,19 +710,16 @@ function readSheetObjects_(sheet) {
             }
           }
         },
-
         tutorials: (function () {
           var copy = {};
           var keys = Object.keys(SEED_TUTORIALS);
-          for (var i = 0; i < keys.length; i++) {
-            copy[keys[i]] = SEED_TUTORIALS[keys[i]];
-          }
+          for (var i = 0; i < keys.length; i++) copy[keys[i]] = SEED_TUTORIALS[keys[i]];
           return copy;
         })()
       };
 
       /* =====================================================================
-         3. DIRECT GOOGLE SHEETS WRITE-BACK HELPER (doPost)
+         [JS 03] SHEETS WRITE-BACK & HELPERS
          ===================================================================== */
       function postToSheets(payload, successMsg) {
         if (!scriptUrl) {
@@ -1696,12 +732,8 @@ function readSheetObjects_(sheet) {
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify(payload)
         })
-          .then(function () {
-            showToast(successMsg || "Saved to Google Sheets");
-          })
-          .catch(function () {
-            showToast("Could not reach Google Sheets — check Web App URL");
-          });
+          .then(function () { showToast(successMsg || "Saved to Google Sheets"); })
+          .catch(function () { showToast("Could not reach Google Sheets — check Web App URL"); });
       }
 
       function isVisibleTrackerRow(row) {
@@ -1714,24 +746,19 @@ function readSheetObjects_(sheet) {
       function getVisibleConfig() {
         var list = [];
         for (var i = 0; i < appData._Config.length; i++) {
-          if (isVisibleTrackerRow(appData._Config[i])) {
-            list.push(appData._Config[i]);
-          }
+          if (isVisibleTrackerRow(appData._Config[i])) list.push(appData._Config[i]);
         }
         return list;
       }
 
       function updateConnectionBanner() {
         var banner = document.getElementById("connectionBanner");
-        if (scriptUrl) {
-          banner.classList.add("hidden");
-        } else {
-          banner.classList.remove("hidden");
-        }
+        if (scriptUrl) banner.classList.add("hidden");
+        else banner.classList.remove("hidden");
       }
 
       /* =====================================================================
-         4. UI STATE & PROGRESS CALCULATIONS
+         [JS 04] UI STATE & STATS
          ===================================================================== */
       var ui = {
         selectedStudent: "Dimitri",
@@ -1757,52 +784,38 @@ function readSheetObjects_(sheet) {
         el.className = "toast";
         el.textContent = msg;
         stack.appendChild(el);
-        setTimeout(function () {
-          if (el.parentNode) el.parentNode.removeChild(el);
-        }, 2600);
+        setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 2600);
       }
 
       function escapeHtml(str) {
         return String(str || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
       }
 
       function getSectionStats(studentName, sectionId) {
         var sec = appData.sections[sectionId];
         if (!sec || !sec.items) return { done: 0, total: 0, pct: 0 };
         var rec = (sec.records && sec.records[studentName]) || {};
-        var total = sec.items.length;
-        var done = 0;
-        for (var i = 0; i < total; i++) {
-          if (rec[sec.items[i]]) done++;
-        }
-        var pct = total > 0 ? Math.round((done / total) * 100) : 0;
-        return { done: done, total: total, pct: pct };
+        var total = sec.items.length, done = 0;
+        for (var i = 0; i < total; i++) if (rec[sec.items[i]]) done++;
+        return { done: done, total: total, pct: total > 0 ? Math.round((done / total) * 100) : 0 };
       }
 
       function getOverallStats(studentName) {
         var vis = getVisibleConfig();
         if (!vis.length) return 0;
         var sum = 0;
-        for (var i = 0; i < vis.length; i++) {
-          sum += getSectionStats(studentName, vis[i].Section_ID).pct;
-        }
+        for (var i = 0; i < vis.length; i++) sum += getSectionStats(studentName, vis[i].Section_ID).pct;
         return Math.round(sum / vis.length);
       }
 
       /* =====================================================================
-         5. RENDER STUDENT HERO & PROGRESS RINGS (ONLY TRACKER SECTIONS)
+         [JS 05] RENDER: HERO & PROGRESS RINGS
          ===================================================================== */
       function renderHero() {
         var studentObj = null;
         for (var i = 0; i < appData.students.length; i++) {
-          if (appData.students[i].name === ui.selectedStudent) {
-            studentObj = appData.students[i];
-            break;
-          }
+          if (appData.students[i].name === ui.selectedStudent) { studentObj = appData.students[i]; break; }
         }
         var conf = studentObj ? studentObj.confidence : 3;
         var overallPct = getOverallStats(ui.selectedStudent);
@@ -1817,217 +830,112 @@ function readSheetObjects_(sheet) {
         }
         document.getElementById("confidenceStars").innerHTML = starsHtml;
 
-        var vis = getVisibleConfig();
-        var r = 21;
-        var circ = 2 * Math.PI * r;
-        var ringsHtml = "";
+        var vis = getVisibleConfig(), r = 21, circ = 2 * Math.PI * r, ringsHtml = "";
         for (var c = 0; c < vis.length; c++) {
-          var cfg = vis[c];
-          var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
+          var cfg = vis[c], st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
           var offset = circ - (st.pct / 100) * circ;
           var color = st.pct >= 75 ? "#10B981" : st.pct >= 40 ? "#F3B229" : "#94A3B8";
           var isAct = ui.activeTab === cfg.Section_ID ? "active" : "";
-
           ringsHtml +=
             '<button type="button" class="ring-card ' + isAct + '" data-jump-tab="' + escapeHtml(cfg.Section_ID) + '">' +
-              '<div class="ring-svg-wrap">' +
-                '<svg width="54" height="54" viewBox="0 0 54 54">' +
-                  '<circle cx="27" cy="27" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5"></circle>' +
-                  '<circle cx="27" cy="27" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="5" stroke-linecap="round" ' +
-                    'stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 27 27)"></circle>' +
-                '</svg>' +
-                '<span class="ring-pct">' + st.pct + '%</span>' +
-              '</div>' +
-              '<div>' +
-                '<div class="ring-info-title">' + escapeHtml(cfg.Short_Title || cfg.Title) + '</div>' +
-                '<div class="ring-info-sub">' + st.done + '/' + st.total + ' Done</div>' +
-              '</div>' +
+              '<div class="ring-svg-wrap"><svg width="54" height="54" viewBox="0 0 54 54">' +
+                '<circle cx="27" cy="27" r="' + r + '" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="5"></circle>' +
+                '<circle cx="27" cy="27" r="' + r + '" fill="none" stroke="' + color + '" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + circ + '" stroke-dashoffset="' + offset + '" transform="rotate(-90 27 27)"></circle>' +
+              '</svg><span class="ring-pct">' + st.pct + '%</span></div>' +
+              '<div><div class="ring-info-title">' + escapeHtml(cfg.Short_Title || cfg.Title) + '</div><div class="ring-info-sub">' + st.done + '/' + st.total + ' Done</div></div>' +
             '</button>';
         }
         document.getElementById("heroRings").innerHTML = ringsHtml;
       }
 
       /* =====================================================================
-         6. RENDER DYNAMIC TABS & ACTIVE SECTION CONTENT
+         [JS 06] RENDER: TABS, OVERVIEW, SKILLS & GI
          ===================================================================== */
       function renderTabs() {
         var vis = getVisibleConfig();
-        var html =
-          '<button type="button" class="tab-btn ' + (ui.activeTab === "overview" ? "active" : "") + '" data-tab="overview">' +
-            '<span>Overview</span>' +
-            '<span class="tab-pill">' + getOverallStats(ui.selectedStudent) + '%</span>' +
-          '</button>';
-
+        var html = '<button type="button" class="tab-btn ' + (ui.activeTab === "overview" ? "active" : "") + '" data-tab="overview"><span>Overview</span><span class="tab-pill">' + getOverallStats(ui.selectedStudent) + '%</span></button>';
         for (var i = 0; i < vis.length; i++) {
-          var cfg = vis[i];
-          var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
-          var act = ui.activeTab === cfg.Section_ID ? "active" : "";
-          html +=
-            '<button type="button" class="tab-btn ' + act + '" data-tab="' + escapeHtml(cfg.Section_ID) + '">' +
-              '<span>' + escapeHtml(cfg.Title) + '</span>' +
-              '<span class="tab-pill">' + st.done + '/' + st.total + '</span>' +
-            '</button>';
+          var cfg = vis[i], st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
+          html += '<button type="button" class="tab-btn ' + (ui.activeTab === cfg.Section_ID ? "active" : "") + '" data-tab="' + escapeHtml(cfg.Section_ID) + '"><span>' + escapeHtml(cfg.Title) + '</span><span class="tab-pill">' + st.done + '/' + st.total + '</span></button>';
         }
-
         document.getElementById("sectionTabs").innerHTML = html;
       }
 
       function renderSectionContent() {
         var container = document.getElementById("sectionContent");
-
-        if (ui.activeTab === "overview") {
-          renderOverviewTab(container);
-          return;
-        }
-
+        if (ui.activeTab === "overview") { renderOverviewTab(container); return; }
         var cfg = null;
         for (var i = 0; i < appData._Config.length; i++) {
-          if (appData._Config[i].Section_ID === ui.activeTab && isVisibleTrackerRow(appData._Config[i])) {
-            cfg = appData._Config[i];
-            break;
-          }
+          if (appData._Config[i].Section_ID === ui.activeTab && isVisibleTrackerRow(appData._Config[i])) { cfg = appData._Config[i]; break; }
         }
-        if (!cfg) {
-          ui.activeTab = "overview";
-          renderOverviewTab(container);
-          return;
-        }
-
-        if (cfg.Type === "gi_tracker" || cfg.Type === "gi_project") {
-          renderGiSection(container, cfg);
-        } else {
-          renderSkillsGridSection(container, cfg);
-        }
+        if (!cfg) { ui.activeTab = "overview"; renderOverviewTab(container); return; }
+        if (cfg.Type === "gi_tracker" || cfg.Type === "gi_project") renderGiSection(container, cfg);
+        else renderSkillsGridSection(container, cfg);
       }
 
       function renderOverviewTab(container) {
-        var vis = getVisibleConfig();
-        var cards = "";
+        var vis = getVisibleConfig(), cards = "";
         for (var i = 0; i < vis.length; i++) {
-          var cfg = vis[i];
-          var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
+          var cfg = vis[i], st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
           cards +=
-            '<div class="overview-card">' +
-              '<div>' +
-                '<div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">' +
-                  '<h3 style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + escapeHtml(cfg.Title) + '</h3>' +
-                  '<span class="tab-pill" style="background:var(--emerald-bg); color:#065F46;">' + st.pct + '%</span>' +
-                '</div>' +
-                '<p style="font-size:0.8rem; color:var(--text-light); margin-top:0.35rem;">' + escapeHtml(cfg.Description || ("Synced with " + (cfg.Source_Tab || cfg.Section_ID) + ".")) + '</p>' +
-                '<div class="progress-track"><div class="progress-fill" style="width:' + st.pct + '%;"></div></div>' +
-                '<div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-top:0.45rem;">' + st.done + ' of ' + st.total + ' items completed</div>' +
-              '</div>' +
-              '<button type="button" class="btn btn-soft" data-tab="' + escapeHtml(cfg.Section_ID) + '">Open ' + escapeHtml(cfg.Short_Title || cfg.Title) + ' →</button>' +
-            '</div>';
+            '<div class="overview-card"><div><div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem;">' +
+              '<h3 style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + escapeHtml(cfg.Title) + '</h3>' +
+              '<span class="tab-pill" style="background:var(--emerald-bg); color:#065F46;">' + st.pct + '%</span></div>' +
+              '<p style="font-size:0.8rem; color:var(--text-light); margin-top:0.35rem;">' + escapeHtml(cfg.Description || ("Synced with " + (cfg.Source_Tab || cfg.Section_ID) + ".")) + '</p>' +
+              '<div class="progress-track"><div class="progress-fill" style="width:' + st.pct + '%;"></div></div>' +
+              '<div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-top:0.45rem;">' + st.done + ' of ' + st.total + ' items completed</div></div>' +
+              '<button type="button" class="btn btn-soft" data-tab="' + escapeHtml(cfg.Section_ID) + '">Open ' + escapeHtml(cfg.Short_Title || cfg.Title) + ' →</button></div>';
         }
-
-        container.innerHTML =
-          '<div class="section-banner">' +
-            '<div>' +
-              '<h2>Course Progress — ' + escapeHtml(ui.selectedStudent) + '</h2>' +
-              '<p>All progress toggles, exam confidence ratings, and tutorial guides save directly to your Google Sheet.</p>' +
-            '</div>' +
-          '</div>' +
-          '<div class="overview-grid">' + cards + '</div>';
+        container.innerHTML = '<div class="section-banner"><div><h2>Course Progress — ' + escapeHtml(ui.selectedStudent) + '</h2><p>All progress toggles, exam confidence ratings, and tutorial guides save directly to your Google Sheet.</p></div></div><div class="overview-grid">' + cards + '</div>';
       }
 
       function renderSkillsGridSection(container, cfg) {
         var sec = appData.sections[cfg.Section_ID] || appData.sections.skills;
         var rec = (sec.records && sec.records[ui.selectedStudent]) || {};
-        var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
-
-        var cardsHtml = "";
+        var st = getSectionStats(ui.selectedStudent, cfg.Section_ID), cardsHtml = "";
         for (var i = 0; i < sec.items.length; i++) {
-          var item = sec.items[i];
-          var isDone = Boolean(rec[item]);
+          var item = sec.items[i], isDone = Boolean(rec[item]);
           var hasGuide = Boolean(appData.tutorials[item] && appData.tutorials[item].trim());
           var numStr = (i + 1 < 10 ? "0" : "") + (i + 1);
-
           cardsHtml +=
             '<div class="skill-card ' + (isDone ? "mastered" : "") + '">' +
-              '<div class="skill-card-top">' +
-                '<div>' +
-                  '<div class="skill-num">Skill ' + numStr + '</div>' +
-                  '<div class="skill-name">' + escapeHtml(item) + '</div>' +
-                '</div>' +
-                '<button type="button" class="status-toggle ' + (isDone ? "is-mastered" : "is-progress") + '" ' +
-                  'data-toggle-sec="' + escapeHtml(cfg.Section_ID) + '" data-toggle-item="' + escapeHtml(item) + '">' +
-                  '<span class="dot ' + (isDone ? "dot-emerald" : "dot-amber") + '"></span>' +
-                  '<span>' + (isDone ? "Mastered" : "In Progress") + '</span>' +
-                '</button>' +
-              '</div>' +
-              '<button type="button" class="guide-trigger-btn" data-open-guide="' + escapeHtml(item) + '">' +
-                '<span>View / Edit Guide</span>' +
-                (hasGuide
-                  ? '<span class="guide-badge-ready">Guide Ready ✓</span>'
-                  : '<span class="guide-badge-blank">Add Guide →</span>') +
-              '</button>' +
-            '</div>';
+              '<div class="skill-card-top"><div><div class="skill-num">Skill ' + numStr + '</div><div class="skill-name">' + escapeHtml(item) + '</div></div>' +
+                '<button type="button" class="status-toggle ' + (isDone ? "is-mastered" : "is-progress") + '" data-toggle-sec="' + escapeHtml(cfg.Section_ID) + '" data-toggle-item="' + escapeHtml(item) + '">' +
+                  '<span class="dot ' + (isDone ? "dot-emerald" : "dot-amber") + '"></span><span>' + (isDone ? "Mastered" : "In Progress") + '</span></button></div>' +
+              '<button type="button" class="guide-trigger-btn" data-open-guide="' + escapeHtml(item) + '"><span>View / Edit Guide</span>' +
+                (hasGuide ? '<span class="guide-badge-ready">Guide Ready ✓</span>' : '<span class="guide-badge-blank">Add Guide →</span>') + '</button></div>';
         }
-
-        container.innerHTML =
-          '<div class="section-banner">' +
-            '<div>' +
-              '<h2>' + escapeHtml(cfg.Title) + '</h2>' +
-              '<p>Click <strong>Mastered / In Progress</strong> to write directly to <code>' + escapeHtml(cfg.Source_Tab || "Sheet1") + '</code>, or click <strong>View / Edit Guide</strong> to author notes in the <code>Tutorials</code> tab.</p>' +
-            '</div>' +
-            '<span class="tab-pill" style="font-size:0.8rem; padding:0.3rem 0.7rem;">' + st.done + ' / ' + st.total + ' Mastered (' + st.pct + '%)</span>' +
-          '</div>' +
-          '<div class="skills-grid">' + cardsHtml + '</div>';
+        container.innerHTML = '<div class="section-banner"><div><h2>' + escapeHtml(cfg.Title) + '</h2><p>Click <strong>Mastered / In Progress</strong> to write directly to <code>' + escapeHtml(cfg.Source_Tab || "Sheet1") + '</code>, or click <strong>View / Edit Guide</strong> to author notes in the <code>Tutorials</code> tab.</p></div><span class="tab-pill" style="font-size:0.8rem; padding:0.3rem 0.7rem;">' + st.done + ' / ' + st.total + ' Mastered (' + st.pct + '%)</span></div><div class="skills-grid">' + cardsHtml + '</div>';
       }
 
       function renderGiSection(container, cfg) {
         var sec = appData.sections[cfg.Section_ID] || appData.sections.gi;
         var rec = (sec.records && sec.records[ui.selectedStudent]) || {};
         var proj = (sec.projects && sec.projects[ui.selectedStudent]) || { topic: "", inquiryQuestion: "" };
-        var st = getSectionStats(ui.selectedStudent, cfg.Section_ID);
-
-        var stepsHtml = "";
+        var st = getSectionStats(ui.selectedStudent, cfg.Section_ID), stepsHtml = "";
         for (var i = 0; i < sec.items.length; i++) {
-          var step = sec.items[i];
-          var done = Boolean(rec[step]);
+          var step = sec.items[i], done = Boolean(rec[step]);
           stepsHtml +=
-            '<button type="button" class="milestone-btn ' + (done ? "done" : "") + '" ' +
-              'data-toggle-sec="' + escapeHtml(cfg.Section_ID) + '" data-toggle-item="' + escapeHtml(step) + '">' +
-              '<div style="display:flex; align-items:center; gap:0.65rem;">' +
-                '<span class="milestone-num">' + (done ? "✓" : (i + 1)) + '</span>' +
-                '<span style="font-size:0.84rem; font-weight:800; color:var(--navy);">' + escapeHtml(step) + '</span>' +
-              '</div>' +
-              '<span class="status-toggle ' + (done ? "is-mastered" : "is-progress") + '">' + (done ? "Done" : "Pending") + '</span>' +
-            '</button>';
+            '<button type="button" class="milestone-btn ' + (done ? "done" : "") + '" data-toggle-sec="' + escapeHtml(cfg.Section_ID) + '" data-toggle-item="' + escapeHtml(step) + '">' +
+              '<div style="display:flex; align-items:center; gap:0.65rem;"><span class="milestone-num">' + (done ? "✓" : (i + 1)) + '</span><span style="font-size:0.84rem; font-weight:800; color:var(--navy);">' + escapeHtml(step) + '</span></div>' +
+              '<span class="status-toggle ' + (done ? "is-mastered" : "is-progress") + '">' + (done ? "Done" : "Pending") + '</span></button>';
         }
-
         container.innerHTML =
-          '<div class="gi-box">' +
-            '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">' +
-              '<h2 style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + escapeHtml(ui.selectedStudent) + ' — Geographical Investigation Proposal</h2>' +
-              '<span class="tab-pill" style="background:var(--emerald-bg); color:#065F46;">' + st.done + ' / ' + st.total + ' Milestones (' + st.pct + '%)</span>' +
-            '</div>' +
-            '<div class="gi-grid-inputs">' +
-              '<div>' +
-                '<label class="field-label" for="giTopicField">GI Topic</label>' +
-                '<input type="text" id="giTopicField" class="text-input" value="' + escapeHtml(proj.topic) + '" placeholder="Enter GI topic..." />' +
-              '</div>' +
-              '<div>' +
-                '<label class="field-label" for="giQuestionField">Inquiry Question</label>' +
-                '<div style="display:flex; gap:0.5rem; flex-wrap:wrap;">' +
-                  '<input type="text" id="giQuestionField" class="text-input" style="flex:1; min-width:220px;" value="' + escapeHtml(proj.inquiryQuestion) + '" placeholder="Enter inquiry question..." />' +
-                  '<button type="button" id="btnSaveGiDetails" class="btn btn-navy">Save GI Details</button>' +
-                '</div>' +
-              '</div>' +
-            '</div>' +
-          '</div>' +
+          '<div class="gi-box"><div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem;">' +
+            '<h2 style="font-size:1.05rem; font-weight:800; color:var(--navy);">' + escapeHtml(ui.selectedStudent) + ' — Geographical Investigation Proposal</h2>' +
+            '<span class="tab-pill" style="background:var(--emerald-bg); color:#065F46;">' + st.done + ' / ' + st.total + ' Milestones (' + st.pct + '%)</span></div>' +
+            '<div class="gi-grid-inputs"><div><label class="field-label" for="giTopicField">GI Topic</label><input type="text" id="giTopicField" class="text-input" value="' + escapeHtml(proj.topic) + '" placeholder="Enter GI topic..." /></div>' +
+              '<div><label class="field-label" for="giQuestionField">Inquiry Question</label><div style="display:flex; gap:0.5rem; flex-wrap:wrap;">' +
+                '<input type="text" id="giQuestionField" class="text-input" style="flex:1; min-width:220px;" value="' + escapeHtml(proj.inquiryQuestion) + '" placeholder="Enter inquiry question..." />' +
+                '<button type="button" id="btnSaveGiDetails" class="btn btn-navy">Save GI Details</button></div></div></div></div>' +
           '<div class="milestones-grid">' + stepsHtml + '</div>';
       }
 
       /* =====================================================================
-         7. TEACHER COHORT HEATMAP
+         [JS 07] RENDER: TEACHER COHORT HEATMAP
          ===================================================================== */
       function renderTeacherHeatmap() {
-        var sec = appData.sections.skills;
-        var items = sec.items;
-        var totalStudents = appData.students.length;
-
+        var sec = appData.sections.skills, items = sec.items, totalStudents = appData.students.length;
         var colAverages = items.map(function (skill) {
           var count = 0;
           for (var s = 0; s < totalStudents; s++) {
@@ -2036,28 +944,15 @@ function readSheetObjects_(sheet) {
           }
           return { skill: skill, pct: totalStudents ? Math.round((count / totalStudents) * 100) : 0 };
         });
-
         var lowSkills = colAverages.filter(function (c) { return c.pct < 40; });
         var alertEl = document.getElementById("weakSpotAlert");
-        if (lowSkills.length > 0) {
-          alertEl.innerHTML =
-            '<div>' +
-              '<strong style="color:#92400E; font-size:0.85rem;">Revision Priority (&lt;40% Class Mastery): </strong>' +
-              lowSkills.map(function (w) {
-                return '<span class="tab-pill" style="background:#FDE68A; color:#78350F; margin-right:0.3rem;">' + escapeHtml(w.skill) + ' (' + w.pct + '%)</span>';
-              }).join("") +
-            '</div>';
-        } else {
-          alertEl.innerHTML = '<strong style="color:#065F46; font-size:0.85rem;">All 14 skills are above 40% cohort mastery!</strong>';
-        }
+        alertEl.innerHTML = lowSkills.length > 0
+          ? '<div><strong style="color:#92400E; font-size:0.85rem;">Revision Priority (&lt;40% Class Mastery): </strong>' + lowSkills.map(function (w) { return '<span class="tab-pill" style="background:#FDE68A; color:#78350F; margin-right:0.3rem;">' + escapeHtml(w.skill) + ' (' + w.pct + '%)</span>'; }).join("") + '</div>'
+          : '<strong style="color:#065F46; font-size:0.85rem;">All 14 skills are above 40% cohort mastery!</strong>';
 
         var thead = '<thead><tr><th class="sticky-col">Student</th><th>Mastery</th>';
-        for (var i = 0; i < items.length; i++) {
-          thead += '<th><button type="button" style="background:none; border:none; color:#FFFFFF; font-weight:700; text-decoration:underline; cursor:pointer;" data-open-guide="' + escapeHtml(items[i]) + '">' + escapeHtml(items[i]) + '</button></th>';
-        }
-        thead += '</tr>';
-
-        thead += '<tr class="avg-row"><td class="sticky-col">Class Avg %</td><td>—</td>';
+        for (var i = 0; i < items.length; i++) thead += '<th><button type="button" style="background:none; border:none; color:#FFFFFF; font-weight:700; text-decoration:underline; cursor:pointer;" data-open-guide="' + escapeHtml(items[i]) + '">' + escapeHtml(items[i]) + '</button></th>';
+        thead += '</tr><tr class="avg-row"><td class="sticky-col">Class Avg %</td><td>—</td>';
         for (var a = 0; a < colAverages.length; a++) {
           var p = colAverages[a].pct;
           var bg = p >= 70 ? "#D1FAE5" : p >= 40 ? "#FEF3C7" : "#FFE4E6";
@@ -2066,483 +961,239 @@ function readSheetObjects_(sheet) {
         }
         thead += '</tr></thead>';
 
-        var tbody = '<tbody>';
-        var filterTxt = ui.cohortFilter.toLowerCase();
+        var tbody = '<tbody>', filterTxt = ui.cohortFilter.toLowerCase();
         for (var r = 0; r < totalStudents; r++) {
           var stName = appData.students[r].name;
           if (filterTxt && stName.toLowerCase().indexOf(filterTxt) === -1) continue;
-          var rec = sec.records[stName] || {};
-          var stStats = getSectionStats(stName, "skills");
-
-          tbody += '<tr>' +
-            '<td class="sticky-col"><button type="button" style="background:none; border:none; font-weight:800; color:var(--navy); cursor:pointer;" data-inspect-student="' + escapeHtml(stName) + '">' + escapeHtml(stName) + ' ↗</button></td>' +
-            '<td style="font-weight:800;">' + stStats.done + '/' + stStats.total + '</td>';
-
+          var rec = sec.records[stName] || {}, stStats = getSectionStats(stName, "skills");
+          tbody += '<tr><td class="sticky-col"><button type="button" style="background:none; border:none; font-weight:800; color:var(--navy); cursor:pointer;" data-inspect-student="' + escapeHtml(stName) + '">' + escapeHtml(stName) + ' ↗</button></td><td style="font-weight:800;">' + stStats.done + '/' + stStats.total + '</td>';
           for (var c = 0; c < items.length; c++) {
-            var sk = items[c];
-            var done = Boolean(rec[sk]);
+            var sk = items[c], done = Boolean(rec[sk]);
             tbody += '<td><button type="button" class="cell-toggle ' + (done ? "done" : "todo") + '" data-heatmap-student="' + escapeHtml(stName) + '" data-heatmap-skill="' + escapeHtml(sk) + '">' + (done ? "✓" : "–") + '</button></td>';
           }
           tbody += '</tr>';
         }
-        tbody += '</tbody>';
-
-        document.getElementById("heatmapTable").innerHTML = thead + tbody;
+        document.getElementById("heatmapTable").innerHTML = thead + tbody + '</tbody>';
       }
 
       /* =====================================================================
-         8. TUTORIAL GUIDE SANDBOX MODAL (Writes directly to Tutorials tab)
+         [JS 08] TUTORIAL GUIDE SANDBOX MODAL
          ===================================================================== */
       function openGuideModal(guideKey) {
-        ui.activeGuideKey = guideKey;
-        ui.clearConfirmPending = false;
+        ui.activeGuideKey = guideKey; ui.clearConfirmPending = false;
         document.getElementById("btnClearGuide").textContent = "Clear Guide";
         document.getElementById("guideSaveIndicator").textContent = "";
         document.getElementById("guideModalHeading").textContent = guideKey;
-
-        var existing = Object.prototype.hasOwnProperty.call(appData.tutorials, guideKey)
-          ? appData.tutorials[guideKey]
-          : (SEED_TUTORIALS[guideKey] || "");
+        var existing = Object.prototype.hasOwnProperty.call(appData.tutorials, guideKey) ? appData.tutorials[guideKey] : (SEED_TUTORIALS[guideKey] || "");
         document.getElementById("richEditorCanvas").innerHTML = existing;
-
         setGuideMode("edit");
         document.getElementById("imageUrlBar").classList.add("hidden");
         document.getElementById("guideModal").classList.remove("hidden");
         setTimeout(function () { document.getElementById("richEditorCanvas").focus(); }, 30);
       }
-
       function closeGuideModal() {
-        document.getElementById("guideModal").classList.add("hidden");
-        ui.activeGuideKey = null;
-        if (ui.isTeacherView) {
-          renderTeacherHeatmap();
-        } else {
-          renderHero();
-          renderTabs();
-          renderSectionContent();
-        }
+        document.getElementById("guideModal").classList.add("hidden"); ui.activeGuideKey = null;
+        if (ui.isTeacherView) renderTeacherHeatmap();
+        else { renderHero(); renderTabs(); renderSectionContent(); }
       }
-
       function setGuideMode(mode) {
         ui.guideMode = mode;
-        var btnEdit = document.getElementById("btnModeEdit");
-        var btnPrev = document.getElementById("btnModePreview");
-        var toolbar = document.getElementById("editorToolbar");
-        var editPane = document.getElementById("editSandboxPane");
-        var prevPane = document.getElementById("previewSandboxPane");
-        var editor = document.getElementById("richEditorCanvas");
-        var preview = document.getElementById("previewSandboxCanvas");
-
-        if (mode === "edit") {
-          btnEdit.classList.add("active");
-          btnPrev.classList.remove("active");
-          toolbar.classList.remove("hidden");
-          editPane.classList.remove("hidden");
-          prevPane.classList.add("hidden");
-        } else {
-          btnPrev.classList.add("active");
-          btnEdit.classList.remove("active");
-          toolbar.classList.add("hidden");
-          editPane.classList.add("hidden");
-          prevPane.classList.remove("hidden");
-
-          var html = editor.innerHTML.trim();
-          preview.innerHTML = html
-            ? html
-            : '<p style="color:#64748B; text-align:center; padding:2rem 0;">No content saved yet for <strong>' + escapeHtml(ui.activeGuideKey) + '</strong>. Switch to <strong>Edit Sandbox</strong> to insert text and images.</p>';
+        var isEdit = mode === "edit";
+        document.getElementById("btnModeEdit").classList.toggle("active", isEdit);
+        document.getElementById("btnModePreview").classList.toggle("active", !isEdit);
+        document.getElementById("editorToolbar").classList.toggle("hidden", !isEdit);
+        document.getElementById("editSandboxPane").classList.toggle("hidden", !isEdit);
+        document.getElementById("previewSandboxPane").classList.toggle("hidden", isEdit);
+        if (!isEdit) {
+          var html = document.getElementById("richEditorCanvas").innerHTML.trim();
+          document.getElementById("previewSandboxCanvas").innerHTML = html || '<p style="color:#64748B; text-align:center; padding:2rem 0;">No content saved yet for <strong>' + escapeHtml(ui.activeGuideKey) + '</strong>.</p>';
         }
       }
-
       function insertHtmlAtCursor(html) {
-        var editor = document.getElementById("richEditorCanvas");
-        editor.focus();
+        var editor = document.getElementById("richEditorCanvas"); editor.focus();
         var sel = window.getSelection();
         if (sel && sel.rangeCount > 0 && editor.contains(sel.anchorNode)) {
-          var range = sel.getRangeAt(0);
-          range.deleteContents();
-          var temp = document.createElement("div");
-          temp.innerHTML = html;
-          var frag = document.createDocumentFragment();
-          var lastNode = null;
-          while (temp.firstChild) {
-            lastNode = frag.appendChild(temp.firstChild);
-          }
+          var range = sel.getRangeAt(0); range.deleteContents();
+          var temp = document.createElement("div"); temp.innerHTML = html;
+          var frag = document.createDocumentFragment(), lastNode = null;
+          while (temp.firstChild) lastNode = frag.appendChild(temp.firstChild);
           range.insertNode(frag);
-          if (lastNode) {
-            range.setStartAfter(lastNode);
-            range.collapse(true);
-            sel.removeAllRanges();
-            sel.addRange(range);
-          }
-        } else {
-          editor.insertAdjacentHTML("beforeend", html);
-        }
+          if (lastNode) { range.setStartAfter(lastNode); range.collapse(true); sel.removeAllRanges(); sel.addRange(range); }
+        } else editor.insertAdjacentHTML("beforeend", html);
       }
-
       function insertImageElement(src, caption) {
-        var safeSrc = escapeHtml(src);
-        var safeCap = escapeHtml(caption);
-        var snippet = safeCap
-          ? '<figure style="margin:0.75rem 0;"><img src="' + safeSrc + '" alt="' + safeCap + '" /><figcaption style="font-size:0.78rem; color:#64748B; font-weight:700;">' + safeCap + '</figcaption></figure><p><br></p>'
-          : '<img src="' + safeSrc + '" alt="Tutorial diagram" /><p><br></p>';
-        insertHtmlAtCursor(snippet);
+        var safeSrc = escapeHtml(src), safeCap = escapeHtml(caption);
+        insertHtmlAtCursor(safeCap ? '<figure style="margin:0.75rem 0;"><img src="' + safeSrc + '" alt="' + safeCap + '" /><figcaption style="font-size:0.78rem; color:#64748B; font-weight:700;">' + safeCap + '</figcaption></figure><p><br></p>' : '<img src="' + safeSrc + '" alt="Tutorial diagram" /><p><br></p>');
       }
-
       function saveActiveGuide() {
         if (!ui.activeGuideKey) return;
-        var key = ui.activeGuideKey;
-        var html = document.getElementById("richEditorCanvas").innerHTML.trim();
+        var key = ui.activeGuideKey, html = document.getElementById("richEditorCanvas").innerHTML.trim();
         appData.tutorials[key] = html;
         document.getElementById("guideSaveIndicator").textContent = scriptUrl ? "Saving to Sheets… ✓" : "Preview only (connect URL)";
-
-        postToSheets({
-          action: "saveTutorial",
-          key: key,
-          title: key,
-          html: html
-        }, "Saved \"" + key + "\" guide to Google Sheets");
+        postToSheets({ action: "saveTutorial", key: key, title: key, html: html }, 'Saved "' + key + '" guide to Google Sheets');
       }
-
       function handleClearActiveGuide() {
         if (!ui.activeGuideKey) return;
         var btn = document.getElementById("btnClearGuide");
         if (!ui.clearConfirmPending) {
-          ui.clearConfirmPending = true;
-          btn.textContent = "Click Again to Confirm Clear";
-          setTimeout(function () {
-            ui.clearConfirmPending = false;
-            if (btn) btn.textContent = "Clear Guide";
-          }, 3000);
+          ui.clearConfirmPending = true; btn.textContent = "Click Again to Confirm Clear";
+          setTimeout(function () { ui.clearConfirmPending = false; if (btn) btn.textContent = "Clear Guide"; }, 3000);
           return;
         }
-        ui.clearConfirmPending = false;
-        btn.textContent = "Clear Guide";
-        document.getElementById("richEditorCanvas").innerHTML = "";
-        appData.tutorials[ui.activeGuideKey] = "";
+        ui.clearConfirmPending = false; btn.textContent = "Clear Guide";
+        document.getElementById("richEditorCanvas").innerHTML = ""; appData.tutorials[ui.activeGuideKey] = "";
         if (ui.guideMode === "preview") setGuideMode("preview");
         document.getElementById("guideSaveIndicator").textContent = "Cleared";
-
-        postToSheets({
-          action: "saveTutorial",
-          key: ui.activeGuideKey,
-          title: ui.activeGuideKey,
-          html: ""
-        }, "Cleared \"" + ui.activeGuideKey + "\" guide in Google Sheets");
+        postToSheets({ action: "saveTutorial", key: ui.activeGuideKey, title: ui.activeGuideKey, html: "" }, 'Cleared "' + ui.activeGuideKey + '" guide in Google Sheets');
       }
-
       function handleResetSeedGuide() {
         if (!ui.activeGuideKey) return;
         var seed = SEED_TUTORIALS[ui.activeGuideKey] || "";
-        document.getElementById("richEditorCanvas").innerHTML = seed;
-        appData.tutorials[ui.activeGuideKey] = seed;
+        document.getElementById("richEditorCanvas").innerHTML = seed; appData.tutorials[ui.activeGuideKey] = seed;
         if (ui.guideMode === "preview") setGuideMode("preview");
         document.getElementById("guideSaveIndicator").textContent = "Restored default note";
-
-        postToSheets({
-          action: "saveTutorial",
-          key: ui.activeGuideKey,
-          title: ui.activeGuideKey,
-          html: seed
-        }, "Restored \"" + ui.activeGuideKey + "\" guide in Google Sheets");
+        postToSheets({ action: "saveTutorial", key: ui.activeGuideKey, title: ui.activeGuideKey, html: seed }, 'Restored "' + ui.activeGuideKey + '" guide in Google Sheets');
       }
 
       /* =====================================================================
-         9. LIVE GOOGLE SHEETS FETCH & NORMALIZER (doGet)
+         [JS 09] LIVE GOOGLE SHEETS FETCH & NORMALIZER (doGet)
          ===================================================================== */
       function parseTruthyCell(val) {
-        return (
-          val === true ||
-          val === 1 ||
-          String(val).toUpperCase() === "TRUE" ||
-          String(val).toUpperCase() === "YES" ||
-          String(val).toUpperCase() === "DONE" ||
-          String(val).toUpperCase() === "MASTERED"
-        );
+        return val === true || val === 1 || ["TRUE","YES","DONE","MASTERED"].indexOf(String(val).toUpperCase()) !== -1;
       }
-
       function normalizeConfigRow(raw) {
         var id = String(raw.Section_ID || raw.section_id || raw.id || "").trim();
         if (!id) return null;
         var title = String(raw.Title || raw.title || id).trim();
-        var type = String(raw.Type || raw.type || "skills_matrix").trim();
-        var sourceTab = String(raw.Source_Tab || raw.source_tab || raw.sourceTab || "").trim();
-        var visible = isVisibleTrackerRow(raw);
         return {
-          Section_ID: id,
-          Title: title,
-          Short_Title: title.length > 16 ? title.slice(0, 16) + "…" : title,
-          Type: type,
-          Source_Tab: sourceTab,
-          Visible: visible,
-          Description: "Synced live with Google Sheets (" + (sourceTab || id) + ")."
+          Section_ID: id, Title: title, Short_Title: title.length > 16 ? title.slice(0, 16) + "…" : title,
+          Type: String(raw.Type || raw.type || "skills_matrix").trim(),
+          Source_Tab: String(raw.Source_Tab || raw.source_tab || raw.sourceTab || "").trim(),
+          Visible: isVisibleTrackerRow(raw), Description: "Synced live with Google Sheets."
         };
       }
-
       function applyLiveSheetPayload(payload) {
-        if (!payload || typeof payload !== "object") {
-          throw new Error("Invalid JSON payload from Apps Script");
-        }
-        if (payload.ok === false) {
-          throw new Error(payload.error || "Apps Script returned ok:false");
-        }
-
-        var rawSections = payload.sections;
-        var sectionsList = [];
-        if (Array.isArray(rawSections)) {
-          for (var i = 0; i < rawSections.length; i++) {
-            if (rawSections[i]) sectionsList.push(rawSections[i]);
-          }
-        } else if (rawSections && typeof rawSections === "object") {
-          var sKeys = Object.keys(rawSections);
-          for (var k = 0; k < sKeys.length; k++) {
-            var sObj = rawSections[sKeys[k]] || {};
-            if (!sObj.id) sObj.id = sKeys[k];
-            sectionsList.push(sObj);
-          }
-        }
-
+        if (!payload || typeof payload !== "object") throw new Error("Invalid JSON payload");
+        if (payload.ok === false) throw new Error(payload.error || "Apps Script returned ok:false");
+        var sectionsList = Array.isArray(payload.sections) ? payload.sections.filter(Boolean) : [];
         if (Array.isArray(payload._Config) && payload._Config.length > 0) {
-          var mergedCfg = [];
-          for (var c = 0; c < payload._Config.length; c++) {
-            var norm = normalizeConfigRow(payload._Config[c]);
-            if (norm && norm.Visible) mergedCfg.push(norm);
-          }
+          var mergedCfg = payload._Config.map(normalizeConfigRow).filter(function (n) { return n && n.Visible; });
           if (mergedCfg.length > 0) appData._Config = mergedCfg;
         }
-
-        for (var idx = 0; idx < sectionsList.length; idx++) {
-          var secData = sectionsList[idx];
+        sectionsList.forEach(function (secData) {
           var secId = secData.id || secData.Section_ID;
-          if (!secId) continue;
-
-          if (Array.isArray(secData.rows) && secData.rows.length > 1) {
-            var headerRowIdx = 0;
-            for (var hr = 0; hr < Math.min(secData.rows.length, 4); hr++) {
-              var hasCols = secData.rows[hr].slice(1).some(function (cell) {
-                return String(cell || "").trim() !== "";
-              });
-              if (hasCols) { headerRowIdx = hr; break; }
-            }
-
-            var headers = secData.rows[headerRowIdx];
-            var isGi = (secId === "gi" || secData.type === "gi_tracker" || secData.type === "gi_project");
-
-            if (isGi) {
-              var topicCol = -1;
-              var qCol = -1;
-              var milestoneCols = [];
-              for (var gh = 1; gh < headers.length; gh++) {
-                var gName = String(headers[gh] || "").trim();
-                if (!gName) continue;
-                var lowerG = gName.toLowerCase();
-                if (lowerG === "topic" || lowerG === "gi topic") {
-                  topicCol = gh;
-                } else if (lowerG === "inquiry question" || lowerG === "question") {
-                  qCol = gh;
-                } else {
-                  milestoneCols.push({ index: gh, name: gName });
-                }
-              }
-
-              var giRecs = {};
-              var giProjs = {};
-              for (var gr = headerRowIdx + 1; gr < secData.rows.length; gr++) {
-                var gRow = secData.rows[gr];
-                var gStudent = String(gRow[0] || "").trim();
-                if (!gStudent) continue;
-                giProjs[gStudent] = {
-                  topic: topicCol > -1 ? String(gRow[topicCol] || "").trim() : "",
-                  inquiryQuestion: qCol > -1 ? String(gRow[qCol] || "").trim() : ""
-                };
-                giRecs[gStudent] = {};
-                for (var mc = 0; mc < milestoneCols.length; mc++) {
-                  var mInfo = milestoneCols[mc];
-                  giRecs[gStudent][mInfo.name] = parseTruthyCell(gRow[mInfo.index]);
-                }
-              }
-
-              appData.sections[secId] = {
-                sourceTab: secData.sourceTab || "GI",
-                items: milestoneCols.map(function (x) { return x.name; }),
-                projects: giProjs,
-                records: giRecs
-              };
-            } else {
-              var confCol = -1;
-              var skillCols = [];
-              for (var sh = 1; sh < headers.length; sh++) {
-                var sName = String(headers[sh] || "").trim();
-                if (!sName) continue;
-                if (sName.toLowerCase() === "confidence") {
-                  confCol = sh;
-                } else {
-                  skillCols.push({ index: sh, name: sName });
-                }
-              }
-
-              var skillRecs = {};
-              var syncedStudents = [];
-              for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
-                var sRow = secData.rows[sr];
-                var stName = String(sRow[0] || "").trim();
-                if (!stName) continue;
-                skillRecs[stName] = {};
-                for (var sc = 0; sc < skillCols.length; sc++) {
-                  var cInfo = skillCols[sc];
-                  skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]);
-                }
-                var parsedConf = confCol > -1 ? parseInt(sRow[confCol], 10) : NaN;
-                syncedStudents.push({
-                  name: stName,
-                  confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4
-                });
-              }
-
-              if (syncedStudents.length > 0 && (secId === "skills" || secData.type === "skills_matrix")) {
-                appData.students = syncedStudents;
-              }
-              appData.sections[secId] = {
-                sourceTab: secData.sourceTab || "Sheet1",
-                items: skillCols.map(function (x) { return x.name; }),
-                records: skillRecs
-              };
-            }
+          if (!secId || !Array.isArray(secData.rows) || secData.rows.length < 2) return;
+          var headerRowIdx = 0;
+          for (var hr = 0; hr < Math.min(secData.rows.length, 4); hr++) {
+            if (secData.rows[hr].slice(1).some(function (cell) { return String(cell || "").trim() !== ""; })) { headerRowIdx = hr; break; }
           }
-        }
-
+          var headers = secData.rows[headerRowIdx];
+          if (secId === "gi" || secData.type === "gi_tracker" || secData.type === "gi_project") {
+            var topicCol = -1, qCol = -1, milestoneCols = [];
+            for (var gh = 1; gh < headers.length; gh++) {
+              var gName = String(headers[gh] || "").trim(); if (!gName) continue;
+              var lg = gName.toLowerCase();
+              if (lg === "topic" || lg === "gi topic") topicCol = gh;
+              else if (lg === "inquiry question" || lg === "question") qCol = gh;
+              else milestoneCols.push({ index: gh, name: gName });
+            }
+            var giRecs = {}, giProjs = {};
+            for (var gr = headerRowIdx + 1; gr < secData.rows.length; gr++) {
+              var gRow = secData.rows[gr], gStudent = String(gRow[0] || "").trim(); if (!gStudent) continue;
+              giProjs[gStudent] = { topic: topicCol > -1 ? String(gRow[topicCol] || "").trim() : "", inquiryQuestion: qCol > -1 ? String(gRow[qCol] || "").trim() : "" };
+              giRecs[gStudent] = {};
+              milestoneCols.forEach(function (m) { giRecs[gStudent][m.name] = parseTruthyCell(gRow[m.index]); });
+            }
+            appData.sections[secId] = { sourceTab: secData.sourceTab || "GI", items: milestoneCols.map(function (x) { return x.name; }), projects: giProjs, records: giRecs };
+          } else {
+            var confCol = -1, skillCols = [];
+            for (var sh = 1; sh < headers.length; sh++) {
+              var sName = String(headers[sh] || "").trim(); if (!sName) continue;
+              if (sName.toLowerCase() === "confidence") confCol = sh;
+              else skillCols.push({ index: sh, name: sName });
+            }
+            var skillRecs = {}, syncedStudents = [];
+            for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
+              var sRow = secData.rows[sr], stName = String(sRow[0] || "").trim(); if (!stName) continue;
+              skillRecs[stName] = {};
+              skillCols.forEach(function (cInfo) { skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]); });
+              var parsedConf = confCol > -1 ? parseInt(sRow[confCol], 10) : NaN;
+              syncedStudents.push({ name: stName, confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4 });
+            }
+            if (syncedStudents.length > 0 && (secId === "skills" || secData.type === "skills_matrix")) appData.students = syncedStudents;
+            appData.sections[secId] = { sourceTab: secData.sourceTab || "Sheet1", items: skillCols.map(function (x) { return x.name; }), records: skillRecs };
+          }
+        });
         if (payload.tutorials && typeof payload.tutorials === "object") {
-          var tKeys = Object.keys(payload.tutorials);
-          for (var t = 0; t < tKeys.length; t++) {
-            var tk = tKeys[t];
+          Object.keys(payload.tutorials).forEach(function (tk) {
             var tVal = payload.tutorials[tk];
-            var htmlStr = typeof tVal === "string" ? tVal : (tVal && tVal.html !== undefined ? tVal.html : "");
-            appData.tutorials[tk] = htmlStr;
-          }
+            appData.tutorials[tk] = typeof tVal === "string" ? tVal : (tVal && tVal.html !== undefined ? tVal.html : "");
+          });
         }
-
         refreshStudentDropdown();
       }
-
       function fetchLiveFromSheets(silent) {
-        if (!scriptUrl) {
-          if (!silent) showToast("Paste your Apps Script /exec URL first");
-          return;
-        }
+        if (!scriptUrl) { if (!silent) showToast("Paste your Apps Script /exec URL first"); return; }
         var statusBox = document.getElementById("syncStatusBox");
         if (statusBox) statusBox.textContent = "Fetching live data from Google Sheets...";
-
         fetch(scriptUrl)
-          .then(function (res) {
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            return res.json();
-          })
+          .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
           .then(function (data) {
-            applyLiveSheetPayload(data);
-            updateConnectionBanner();
-            if (statusBox) statusBox.textContent = "Connected — synced live from Google Sheets (" + new Date().toLocaleTimeString() + ").";
+            applyLiveSheetPayload(data); updateConnectionBanner();
+            if (statusBox) statusBox.textContent = "Connected — synced live (" + new Date().toLocaleTimeString() + ").";
             if (!silent) showToast("Synced live data from Google Sheets");
-            renderHero();
-            renderTabs();
-            renderSectionContent();
+            renderHero(); renderTabs(); renderSectionContent();
             if (ui.isTeacherView) renderTeacherHeatmap();
           })
           .catch(function (err) {
-            if (statusBox) statusBox.textContent = "Sync failed (" + err.message + "). Verify /exec URL and deployment access.";
+            if (statusBox) statusBox.textContent = "Sync failed (" + err.message + ").";
             if (!silent) showToast("Sync failed — verify /exec URL");
           });
       }
-
       function refreshStudentDropdown() {
         var selectEl = document.getElementById("studentSelect");
-        var found = false;
-        for (var i = 0; i < appData.students.length; i++) {
-          if (appData.students[i].name === ui.selectedStudent) {
-            found = true;
-            break;
-          }
-        }
-        if (!found && appData.students.length > 0) {
-          ui.selectedStudent = appData.students[0].name;
-        }
-        var html = "";
-        for (var j = 0; j < appData.students.length; j++) {
-          var nm = appData.students[j].name;
-          html += '<option value="' + escapeHtml(nm) + '"' + (nm === ui.selectedStudent ? " selected" : "") + '>' + escapeHtml(nm) + '</option>';
-        }
-        selectEl.innerHTML = html;
+        var exists = appData.students.some(function (s) { return s.name === ui.selectedStudent; });
+        if (!exists && appData.students.length > 0) ui.selectedStudent = appData.students[0].name;
+        selectEl.innerHTML = appData.students.map(function (s) {
+          return '<option value="' + escapeHtml(s.name) + '"' + (s.name === ui.selectedStudent ? " selected" : "") + '>' + escapeHtml(s.name) + '</option>';
+        }).join("");
       }
 
       /* =====================================================================
-         10. EVENT WIRING
+         [JS 10] EVENT WIRING & INTERACTIONS
          ===================================================================== */
       refreshStudentDropdown();
       updateConnectionBanner();
 
       document.getElementById("studentSelect").addEventListener("change", function (e) {
-        ui.selectedStudent = e.target.value;
-        renderHero();
-        renderTabs();
-        renderSectionContent();
+        ui.selectedStudent = e.target.value; renderHero(); renderTabs(); renderSectionContent();
       });
-
       document.getElementById("btnQuickRefresh").addEventListener("click", function () {
-        if (!scriptUrl) {
-          openSyncModal();
-          return;
-        }
-        fetchLiveFromSheets(false);
+        if (!scriptUrl) { openSyncModal(); return; } fetchLiveFromSheets(false);
       });
-
       document.getElementById("btnBannerConnect").addEventListener("click", openSyncModal);
 
       document.addEventListener("click", function (e) {
         var guideBtn = e.target.closest("[data-open-guide]");
-        if (guideBtn) {
-          openGuideModal(guideBtn.getAttribute("data-open-guide"));
-          return;
-        }
+        if (guideBtn) { openGuideModal(guideBtn.getAttribute("data-open-guide")); return; }
 
         var tabBtn = e.target.closest("[data-tab], [data-jump-tab]");
         if (tabBtn) {
           ui.activeTab = tabBtn.getAttribute("data-tab") || tabBtn.getAttribute("data-jump-tab");
-          renderHero();
-          renderTabs();
-          renderSectionContent();
-          return;
+          renderHero(); renderTabs(); renderSectionContent(); return;
         }
 
-        /* Exam Confidence Stars -> writes directly to Sheet1 Column Q (Confidence) */
         var starBtn = e.target.closest("[data-star]");
         if (starBtn) {
           var rating = parseInt(starBtn.getAttribute("data-star"), 10);
           for (var s = 0; s < appData.students.length; s++) {
-            if (appData.students[s].name === ui.selectedStudent) {
-              appData.students[s].confidence = rating;
-              break;
-            }
+            if (appData.students[s].name === ui.selectedStudent) { appData.students[s].confidence = rating; break; }
           }
           renderHero();
-          postToSheets({
-            action: "updateConfidence",
-            sheetName: "Sheet1",
-            student: ui.selectedStudent,
-            value: rating
-          }, "Saved confidence (" + rating + "/5) to Google Sheets");
+          postToSheets({ action: "updateConfidence", sheetName: "Sheet1", student: ui.selectedStudent, value: rating }, "Saved confidence (" + rating + "/5) to Google Sheets");
           return;
         }
-        const rawExamConf =
-  record["Exam Confidence"] ??
-  record["Exam_Confidence"] ??
-  record.confidence ??
-  record.Confidence;
 
-const parsedConf = Number(rawExamConf);
-const confidence = (Number.isFinite(parsedConf) && parsedConf >= 1 && parsedConf <= 5)
-  ? parsedConf
-  : 1; // or 0 / null if you show unrated until set
-
-
-        /* Mastered / In Progress button -> writes directly to Sheet1 or GI */
         var toggleBtn = e.target.closest("[data-toggle-sec]");
         if (toggleBtn) {
           var secId = toggleBtn.getAttribute("data-toggle-sec");
@@ -2551,270 +1202,130 @@ const confidence = (Number.isFinite(parsedConf) && parsedConf >= 1 && parsedConf
           if (!sec) return;
           if (!sec.records) sec.records = {};
           if (!sec.records[ui.selectedStudent]) sec.records[ui.selectedStudent] = {};
-
           var nextVal = !sec.records[ui.selectedStudent][itemKey];
           sec.records[ui.selectedStudent][itemKey] = nextVal;
-
-          renderHero();
-          renderTabs();
-          renderSectionContent();
-
-          var targetSheet = sec.sourceTab || (secId === "gi" ? "GI" : "Sheet1");
-          postToSheets({
-            action: "updateCell",
-            sheetName: targetSheet,
-            student: ui.selectedStudent,
-            column: itemKey,
-            value: nextVal
-          }, "Saved \"" + itemKey + "\" (" + (nextVal ? "Mastered" : "In Progress") + ") to Google Sheets");
+          renderHero(); renderTabs(); renderSectionContent();
+          postToSheets({ action: "updateCell", sheetName: sec.sourceTab || (secId === "gi" ? "GI" : "Sheet1"), student: ui.selectedStudent, column: itemKey, value: nextVal }, 'Saved "' + itemKey + '" (' + (nextVal ? "Mastered" : "In Progress") + ") to Google Sheets");
           return;
         }
 
-        /* GI Topic & Inquiry Question -> writes directly to GI tab */
         if (e.target.id === "btnSaveGiDetails") {
           var topicVal = document.getElementById("giTopicField").value.trim();
           var qVal = document.getElementById("giQuestionField").value.trim();
           if (!appData.sections.gi.projects) appData.sections.gi.projects = {};
-          appData.sections.gi.projects[ui.selectedStudent] = {
-            topic: topicVal,
-            inquiryQuestion: qVal
-          };
-
-          postToSheets({
-            action: "updateCell",
-            sheetName: appData.sections.gi.sourceTab || "GI",
-            student: ui.selectedStudent,
-            column: "Topic",
-            value: topicVal
-          }, "Saved GI Topic & Inquiry Question to Google Sheets");
-
+          appData.sections.gi.projects[ui.selectedStudent] = { topic: topicVal, inquiryQuestion: qVal };
+          postToSheets({ action: "updateCell", sheetName: appData.sections.gi.sourceTab || "GI", student: ui.selectedStudent, column: "Topic", value: topicVal }, "Saved GI Topic & Inquiry Question to Google Sheets");
           if (scriptUrl) {
-            fetch(scriptUrl, {
-              method: "POST",
-              mode: "no-cors",
-              headers: { "Content-Type": "text/plain;charset=utf-8" },
-              body: JSON.stringify({
-                action: "updateCell",
-                sheetName: appData.sections.gi.sourceTab || "GI",
-                student: ui.selectedStudent,
-                column: "Inquiry Question",
-                value: qVal
-              })
-            }).catch(function () { /* Handled by primary toast */ });
+            fetch(scriptUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateCell", sheetName: appData.sections.gi.sourceTab || "GI", student: ui.selectedStudent, column: "Inquiry Question", value: qVal }) }).catch(function () {});
           }
           return;
         }
 
-        /* Teacher Cohort Heatmap cell toggle -> writes directly to Sheet1 */
         var heatCell = e.target.closest("[data-heatmap-student]");
         if (heatCell) {
-          var stName = heatCell.getAttribute("data-heatmap-student");
-          var skName = heatCell.getAttribute("data-heatmap-skill");
+          var stName = heatCell.getAttribute("data-heatmap-student"), skName = heatCell.getAttribute("data-heatmap-skill");
           if (!appData.sections.skills.records[stName]) appData.sections.skills.records[stName] = {};
           var newCellVal = !appData.sections.skills.records[stName][skName];
           appData.sections.skills.records[stName][skName] = newCellVal;
           renderTeacherHeatmap();
-
-          postToSheets({
-            action: "updateCell",
-            sheetName: appData.sections.skills.sourceTab || "Sheet1",
-            student: stName,
-            column: skName,
-            value: newCellVal
-          }, "Saved " + stName + " — " + skName + " to Google Sheets");
+          postToSheets({ action: "updateCell", sheetName: appData.sections.skills.sourceTab || "Sheet1", student: stName, column: skName, value: newCellVal }, "Saved " + stName + " — " + skName + " to Google Sheets");
           return;
         }
 
         var inspectBtn = e.target.closest("[data-inspect-student]");
-        if (inspectBtn) {
-          ui.selectedStudent = inspectBtn.getAttribute("data-inspect-student");
-          refreshStudentDropdown();
-          toggleTeacherView();
-        }
+        if (inspectBtn) { ui.selectedStudent = inspectBtn.getAttribute("data-inspect-student"); refreshStudentDropdown(); toggleTeacherView(); }
       });
 
-      /* Teacher Heatmap Toggle */
       function toggleTeacherView() {
         ui.isTeacherView = !ui.isTeacherView;
-        var sv = document.getElementById("studentView");
-        var tv = document.getElementById("teacherView");
-        var sp = document.getElementById("studentPickerWrap");
-        var btn = document.getElementById("btnToggleTeacherView");
-
-        if (ui.isTeacherView) {
-          sv.classList.add("hidden");
-          tv.classList.remove("hidden");
-          sp.classList.add("hidden");
-          btn.textContent = "Back to Student View";
-          renderTeacherHeatmap();
-        } else {
-          tv.classList.add("hidden");
-          sv.classList.remove("hidden");
-          sp.classList.remove("hidden");
-          btn.textContent = "Teacher Cohort Heatmap";
-          renderHero();
-          renderTabs();
-          renderSectionContent();
-        }
+        document.getElementById("studentView").classList.toggle("hidden", ui.isTeacherView);
+        document.getElementById("teacherView").classList.toggle("hidden", !ui.isTeacherView);
+        document.getElementById("studentPickerWrap").classList.toggle("hidden", ui.isTeacherView);
+        document.getElementById("btnToggleTeacherView").textContent = ui.isTeacherView ? "Back to Student View" : "Teacher Cohort Heatmap";
+        if (ui.isTeacherView) renderTeacherHeatmap();
+        else { renderHero(); renderTabs(); renderSectionContent(); }
       }
-
       document.getElementById("btnToggleTeacherView").addEventListener("click", toggleTeacherView);
+      document.getElementById("cohortFilterInput").addEventListener("input", function (e) { ui.cohortFilter = e.target.value; renderTeacherHeatmap(); });
 
-      document.getElementById("cohortFilterInput").addEventListener("input", function (e) {
-        ui.cohortFilter = e.target.value;
-        renderTeacherHeatmap();
-      });
-
-      /* Tutorial Guide Sandbox Modal Wiring */
       document.getElementById("btnCloseGuideModal").addEventListener("click", closeGuideModal);
       document.getElementById("btnFooterCloseGuide").addEventListener("click", closeGuideModal);
-      document.getElementById("guideModal").addEventListener("click", function (e) {
-        if (e.target.id === "guideModal") closeGuideModal();
-      });
-
+      document.getElementById("guideModal").addEventListener("click", function (e) { if (e.target.id === "guideModal") closeGuideModal(); });
       document.getElementById("btnModeEdit").addEventListener("click", function () { setGuideMode("edit"); });
       document.getElementById("btnModePreview").addEventListener("click", function () { setGuideMode("preview"); });
       document.getElementById("btnSaveGuide").addEventListener("click", saveActiveGuide);
       document.getElementById("btnClearGuide").addEventListener("click", handleClearActiveGuide);
       document.getElementById("btnResetSeedGuide").addEventListener("click", handleResetSeedGuide);
 
-      var cmdButtons = document.querySelectorAll("[data-cmd]");
-      for (var b = 0; b < cmdButtons.length; b++) {
-        cmdButtons[b].addEventListener("click", function () {
-          var cmd = this.getAttribute("data-cmd");
-          var val = this.getAttribute("data-val") || null;
+      document.querySelectorAll("[data-cmd]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
           document.getElementById("richEditorCanvas").focus();
-          document.execCommand(cmd, false, val);
+          document.execCommand(this.getAttribute("data-cmd"), false, this.getAttribute("data-val") || null);
         });
-      }
-
+      });
       document.getElementById("btnInsertCallout").addEventListener("click", function () {
         insertHtmlAtCursor('<div class="callout-box"><strong>Key Note / Formula:</strong> Type here...</div><p><br></p>');
       });
-
       document.getElementById("inputUploadImage").addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0];
-        if (!file) return;
+        var file = e.target.files && e.target.files[0]; if (!file) return;
         var reader = new FileReader();
-        reader.onload = function () {
-          insertImageElement(String(reader.result || ""), file.name);
-          showToast("Inserted image: " + file.name);
-        };
-        reader.readAsDataURL(file);
-        e.target.value = "";
+        reader.onload = function () { insertImageElement(String(reader.result || ""), file.name); showToast("Inserted image: " + file.name); };
+        reader.readAsDataURL(file); e.target.value = "";
       });
-
       document.getElementById("btnToggleUrlBar").addEventListener("click", function () {
-        var bar = document.getElementById("imageUrlBar");
-        bar.classList.toggle("hidden");
-        if (!bar.classList.contains("hidden")) {
-          document.getElementById("inputImageUrl").focus();
-        }
+        var bar = document.getElementById("imageUrlBar"); bar.classList.toggle("hidden");
+        if (!bar.classList.contains("hidden")) document.getElementById("inputImageUrl").focus();
       });
-
       document.getElementById("btnConfirmImageUrl").addEventListener("click", function () {
-        var urlInput = document.getElementById("inputImageUrl");
-        var capInput = document.getElementById("inputImageCaption");
-        var src = urlInput.value.trim();
-        if (!src) {
-          showToast("Please paste an image URL first");
-          return;
-        }
-        insertImageElement(src, capInput.value.trim());
-        urlInput.value = "";
-        capInput.value = "";
-        document.getElementById("imageUrlBar").classList.add("hidden");
-        showToast("Inserted image from URL");
+        var src = document.getElementById("inputImageUrl").value.trim();
+        if (!src) { showToast("Please paste an image URL first"); return; }
+        insertImageElement(src, document.getElementById("inputImageCaption").value.trim());
+        document.getElementById("inputImageUrl").value = ""; document.getElementById("inputImageCaption").value = "";
+        document.getElementById("imageUrlBar").classList.add("hidden"); showToast("Inserted image from URL");
       });
-
       document.getElementById("richEditorCanvas").addEventListener("paste", function (e) {
-        var items = e.clipboardData && e.clipboardData.items;
-        if (!items) return;
+        var items = e.clipboardData && e.clipboardData.items; if (!items) return;
         for (var i = 0; i < items.length; i++) {
           if (items[i].type && items[i].type.indexOf("image/") === 0) {
-            e.preventDefault();
-            var file = items[i].getAsFile();
-            if (!file) continue;
+            e.preventDefault(); var file = items[i].getAsFile(); if (!file) continue;
             var reader = new FileReader();
-            reader.onload = function () {
-              insertImageElement(String(reader.result || ""), "");
-              showToast("Pasted screenshot into guide!");
-            };
-            reader.readAsDataURL(file);
-            break;
+            reader.onload = function () { insertImageElement(String(reader.result || ""), ""); showToast("Pasted screenshot into guide!"); };
+            reader.readAsDataURL(file); break;
           }
         }
       });
 
-      /* Web App URL Sync Modal Wiring */
       function openSyncModal() {
         document.getElementById("inputAppsScriptUrl").value = scriptUrl;
-        document.getElementById("syncStatusBox").textContent = scriptUrl
-          ? "Connected URL: " + scriptUrl
-          : "Status: No Web App URL set yet.";
+        document.getElementById("syncStatusBox").textContent = scriptUrl ? "Connected URL: " + scriptUrl : "Status: No Web App URL set yet.";
         document.getElementById("syncModal").classList.remove("hidden");
       }
-
-      function closeSyncModal() {
-        document.getElementById("syncModal").classList.add("hidden");
-      }
-
+      function closeSyncModal() { document.getElementById("syncModal").classList.add("hidden"); }
       document.getElementById("btnOpenSyncModal").addEventListener("click", openSyncModal);
       document.getElementById("btnCloseSyncModal").addEventListener("click", closeSyncModal);
       document.getElementById("btnFooterCloseSync").addEventListener("click", closeSyncModal);
-      document.getElementById("syncModal").addEventListener("click", function (e) {
-        if (e.target.id === "syncModal") closeSyncModal();
-      });
-
+      document.getElementById("syncModal").addEventListener("click", function (e) { if (e.target.id === "syncModal") closeSyncModal(); });
       document.getElementById("btnSaveScriptUrlOnly").addEventListener("click", function () {
-        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim();
-        writeStoredUrl(scriptUrl);
-        updateConnectionBanner();
-        document.getElementById("syncStatusBox").textContent = scriptUrl
-          ? "Saved Web App URL."
-          : "Cleared Web App URL.";
+        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim(); writeStoredUrl(scriptUrl); updateConnectionBanner();
+        document.getElementById("syncStatusBox").textContent = scriptUrl ? "Saved Web App URL." : "Cleared Web App URL.";
         showToast(scriptUrl ? "Saved Web App URL" : "Cleared Web App URL");
       });
-
       document.getElementById("btnPullLiveSheet").addEventListener("click", function () {
-        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim();
-        writeStoredUrl(scriptUrl);
-        updateConnectionBanner();
-        fetchLiveFromSheets(false);
+        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim(); writeStoredUrl(scriptUrl); updateConnectionBanner(); fetchLiveFromSheets(false);
       });
 
-      /* Apps Script Setup Modal Wiring */
-      function openBackendModal() {
-        document.getElementById("backendModal").classList.remove("hidden");
-      }
-
-      function closeBackendModal() {
-        document.getElementById("backendModal").classList.add("hidden");
-      }
-
-      function copyElementText(elId, toastMsg) {
-        var text = document.getElementById(elId).textContent;
-        var ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        showToast(toastMsg);
-      }
-
+      function openBackendModal() { document.getElementById("backendModal").classList.remove("hidden"); }
+      function closeBackendModal() { document.getElementById("backendModal").classList.add("hidden"); }
       document.getElementById("btnOpenBackendModal").addEventListener("click", openBackendModal);
       document.getElementById("btnCloseBackendModal").addEventListener("click", closeBackendModal);
       document.getElementById("btnFooterCloseBackend").addEventListener("click", closeBackendModal);
-      document.getElementById("backendModal").addEventListener("click", function (e) {
-        if (e.target.id === "backendModal") closeBackendModal();
-      });
-
+      document.getElementById("backendModal").addEventListener("click", function (e) { if (e.target.id === "backendModal") closeBackendModal(); });
       document.getElementById("btnCopyAppsScript").addEventListener("click", function () {
-        copyElementText("appsScriptBox", "Copied Google Apps Script Code.gs!");
+        var ta = document.createElement("textarea"); ta.value = document.getElementById("appsScriptBox").textContent;
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
+        showToast("Copied Google Apps Script Code.gs!");
       });
 
-      /* Escape key closes open modals */
       document.addEventListener("keydown", function (e) {
         if (e.key === "Escape") {
           if (!document.getElementById("guideModal").classList.contains("hidden")) closeGuideModal();
@@ -2824,15 +1335,12 @@ const confidence = (Number.isFinite(parsedConf) && parsedConf >= 1 && parsedConf
       });
 
       /* =====================================================================
-         11. INITIAL RENDER & AUTOMATIC LIVE GOOGLE SHEETS LOAD
+         [JS 11] INITIAL RENDER & AUTO-SYNC
          ===================================================================== */
       renderHero();
       renderTabs();
       renderSectionContent();
-
-      if (scriptUrl) {
-        fetchLiveFromSheets(true);
-      }
+      if (scriptUrl) fetchLiveFromSheets(true);
     });
   </script>
 </body>
