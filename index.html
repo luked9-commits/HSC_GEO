@@ -869,7 +869,7 @@ function readSheetObjects_(sheet) {
               '<div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-top:0.45rem;">' + st.done + ' of ' + st.total + ' items completed</div></div>' +
               '<button type="button" class="btn btn-soft" data-tab="' + escapeHtml(cfg.Section_ID) + '">Open ' + escapeHtml(cfg.Short_Title || cfg.Title) + ' →</button></div>';
         }
-        container.innerHTML = '<div class="section-banner"><div><h2>Course Progress — ' + escapeHtml(ui.selectedStudent) + '</h2><p>All progress toggles, exam confidence ratings, and tutorial guides save directly to your Google Sheet.</p></div></div><div class="overview-grid">' + cards + '</div>';
+        container.innerHTML = '<div class="section-banner"><div><h2>Course Progress — ' + escapeHtml(ui.selectedStudent) + '</h2><p>Your progress so far...</p></div></div><div class="overview-grid">' + cards + '</div>';
       }
 
       function renderSkillsGridSection(container, cfg) {
