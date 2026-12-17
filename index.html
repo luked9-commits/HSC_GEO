@@ -1052,116 +1052,115 @@ function readSheetObjects_(sheet) {
         postToSheets({ action: "saveTutorial", key: ui.activeGuideKey, title: ui.activeGuideKey, html: seed }, 'Restored "' + ui.activeGuideKey + '" guide in Google Sheets');
       }
 
-      /* =====================================================================
-         [JS 09] LIVE GOOGLE SHEETS FETCH & NORMALIZER (doGet)
-         ===================================================================== */
-      function parseTruthyCell(val) {
-        return val === true || val === 1 || ["TRUE","YES","DONE","MASTERED"].indexOf(String(val).toUpperCase()) !== -1;
-      }
-      function normalizeConfigRow(raw) {
-        var id = String(raw.Section_ID || raw.section_id || raw.id || "").trim();
-        if (!id) return null;
-        var title = String(raw.Title || raw.title || id).trim();
-        return {
-          Section_ID: id, Title: title, Short_Title: title.length > 16 ? title.slice(0, 16) + "…" : title,
-          Type: String(raw.Type || raw.type || "skills_matrix").trim(),
-          Source_Tab: String(raw.Source_Tab || raw.source_tab || raw.sourceTab || "").trim(),
-          Visible: isVisibleTrackerRow(raw), Description: "Synced live with Google Sheets."
-        };
-      }
-      function applyLiveSheetPayload(payload) {
-        if (!payload || typeof payload !== "object") throw new Error("Invalid JSON payload");
-        if (payload.ok === false) throw new Error(payload.error || "Apps Script returned ok:false");
-        var sectionsList = Array.isArray(payload.sections) ? payload.sections.filter(Boolean) : [];
-        if (Array.isArray(payload._Config) && payload._Config.length > 0) {
-          var mergedCfg = payload._Config.map(normalizeConfigRow).filter(function (n) { return n && n.Visible; });
-          if (mergedCfg.length > 0) appData._Config = mergedCfg;
-        }
-        sectionsList.forEach(function (secData) {
-          var secId = secData.id || secData.Section_ID;
-          if (!secId || !Array.isArray(secData.rows) || secData.rows.length < 2) return;
-          var headerRowIdx = 0;
-          for (var hr = 0; hr < Math.min(secData.rows.length, 4); hr++) {
-            if (secData.rows[hr].slice(1).some(function (cell) { return String(cell || "").trim() !== ""; })) { headerRowIdx = hr; break; }
-          }
-          var headers = secData.rows[headerRowIdx];
-          if (secId === "gi" || secData.type === "gi_tracker" || secData.type === "gi_project") {
-            var topicCol = -1, qCol = -1, milestoneCols = [];
-            for (var gh = 1; gh < headers.length; gh++) {
-              var gName = String(headers[gh] || "").trim(); if (!gName) continue;
-              var lg = gName.toLowerCase();
-              if (lg === "topic" || lg === "gi topic") topicCol = gh;
-              else if (lg === "inquiry question" || lg === "question") qCol = gh;
-              else milestoneCols.push({ index: gh, name: gName });
-            }
-            var giRecs = {}, giProjs = {};
-            for (var gr = headerRowIdx + 1; gr < secData.rows.length; gr++) {
-              var gRow = secData.rows[gr], gStudent = String(gRow[0] || "").trim(); if (!gStudent) continue;
-              giProjs[gStudent] = { topic: topicCol > -1 ? String(gRow[topicCol] || "").trim() : "", inquiryQuestion: qCol > -1 ? String(gRow[qCol] || "").trim() : "" };
-              giRecs[gStudent] = {};
-              milestoneCols.forEach(function (m) { giRecs[gStudent][m.name] = parseTruthyCell(gRow[m.index]); });
-            }
-            appData.sections[secId] = { sourceTab: secData.sourceTab || "GI", items: milestoneCols.map(function (x) { return x.name; }), projects: giProjs, records: giRecs };
-          } else {
-           var examConfCol = -1, confCol = -1, skillCols = [];
-for (var sh = 1; sh < headers.length; sh++) {
-  var sName = String(headers[sh] || "").trim();
-  if (!sName) continue;
-  var lower = sName.toLowerCase();
-  if (lower === "exam confidence") examConfCol = sh;
-  else if (lower === "confidence") confCol = sh;
-  else skillCols.push({ index: sh, name: sName });
+   /* =====================================================================
+   [JS 09] LIVE GOOGLE SHEETS FETCH & NORMALIZER (doGet)
+   ===================================================================== */
+function parseTruthyCell(val) {
+  return val === true || val === 1 || ["TRUE","YES","DONE","MASTERED"].indexOf(String(val).toUpperCase()) !== -1;
 }
-var parsedConf = activeConfCol > -1 ? parseInt(sRow[activeConfCol], 10) : NaN;
+function normalizeConfigRow(raw) {
+  var id = String(raw.Section_ID || raw.section_id || raw.id || "").trim();
+  if (!id) return null;
+  var title = String(raw.Title || raw.title || id).trim();
+  return {
+    Section_ID: id, Title: title, Short_Title: title.length > 16 ? title.slice(0, 16) + "…" : title,
+    Type: String(raw.Type || raw.type || "skills_matrix").trim(),
+    Source_Tab: String(raw.Source_Tab || raw.source_tab || raw.sourceTab || "").trim(),
+    Visible: isVisibleTrackerRow(raw), Description: "Synced live with Google Sheets."
+  };
+}
+function applyLiveSheetPayload(payload) {
+  if (!payload || typeof payload !== "object") throw new Error("Invalid JSON payload");
+  if (payload.ok === false) throw new Error(payload.error || "Apps Script returned ok:false");
+  var sectionsList = Array.isArray(payload.sections) ? payload.sections.filter(Boolean) : [];
+  if (Array.isArray(payload._Config) && payload._Config.length > 0) {
+    var mergedCfg = payload._Config.map(normalizeConfigRow).filter(function (n) { return n && n.Visible; });
+    if (mergedCfg.length > 0) appData._Config = mergedCfg;
+  }
+  sectionsList.forEach(function (secData) {
+    var secId = secData.id || secData.Section_ID;
+    if (!secId || !Array.isArray(secData.rows) || secData.rows.length < 2) return;
+    var headerRowIdx = 0;
+    for (var hr = 0; hr < Math.min(secData.rows.length, 4); hr++) {
+      if (secData.rows[hr].slice(1).some(function (cell) { return String(cell || "").trim() !== ""; })) { headerRowIdx = hr; break; }
+    }
+    var headers = secData.rows[headerRowIdx];
+    if (secId === "gi" || secData.type === "gi_tracker" || secData.type === "gi_project") {
+      var topicCol = -1, qCol = -1, milestoneCols = [];
+      for (var gh = 1; gh < headers.length; gh++) {
+        var gName = String(headers[gh] || "").trim(); if (!gName) continue;
+        var lg = gName.toLowerCase();
+        if (lg === "topic" || lg === "gi topic") topicCol = gh;
+        else if (lg === "inquiry question" || lg === "question") qCol = gh;
+        else milestoneCols.push({ index: gh, name: gName });
+      }
+      var giRecs = {}, giProjs = {};
+      for (var gr = headerRowIdx + 1; gr < secData.rows.length; gr++) {
+        var gRow = secData.rows[gr], gStudent = String(gRow[0] || "").trim(); if (!gStudent) continue;
+        giProjs[gStudent] = { topic: topicCol > -1 ? String(gRow[topicCol] || "").trim() : "", inquiryQuestion: qCol > -1 ? String(gRow[qCol] || "").trim() : "" };
+        giRecs[gStudent] = {};
+        milestoneCols.forEach(function (m) { giRecs[gStudent][m.name] = parseTruthyCell(gRow[m.index]); });
+      }
+      appData.sections[secId] = { sourceTab: secData.sourceTab || "GI", items: milestoneCols.map(function (x) { return x.name; }), projects: giProjs, records: giRecs };
+    } else {
+      var examConfCol = -1, confCol = -1, skillCols = [];
+      for (var sh = 1; sh < headers.length; sh++) {
+        var sName = String(headers[sh] || "").trim();
+        if (!sName) continue;
+        var lower = sName.toLowerCase();
+        if (lower === "exam confidence") examConfCol = sh;
+        else if (lower === "confidence") confCol = sh;
+        else skillCols.push({ index: sh, name: sName });
+      }
+      var activeConfCol = examConfCol > -1 ? examConfCol : confCol;
+      var skillRecs = {}, syncedStudents = [];
+      for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
+        var sRow = secData.rows[sr], stName = String(sRow[0] || "").trim(); if (!stName) continue;
+        skillRecs[stName] = {};
+        skillCols.forEach(function (cInfo) { skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]); });
+        var parsedConf = activeConfCol > -1 ? parseInt(sRow[activeConfCol], 10) : NaN;
+        syncedStudents.push({ name: stName, confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4 });
+      }
+      if (syncedStudents.length > 0 && (secId === "skills" || secData.type === "skills_matrix")) appData.students = syncedStudents;
+      appData.sections[secId] = { sourceTab: secData.sourceTab || "Sheet1", items: skillCols.map(function (x) { return x.name; }), records: skillRecs };
+    }
+  });
+  if (payload.tutorials && typeof payload.tutorials === "object") {
+    Object.keys(payload.tutorials).forEach(function (tk) {
+      var tVal = payload.tutorials[tk];
+      appData.tutorials[tk] = typeof tVal === "string" ? tVal : (tVal && tVal.html !== undefined ? tVal.html : "");
+    });
+  }
+  refreshStudentDropdown();
+}
+function fetchLiveFromSheets(silent) {
+  if (!scriptUrl) { if (!silent) showToast("Paste your Apps Script /exec URL first"); return; }
+  var statusBox = document.getElementById("syncStatusBox");
+  if (statusBox) statusBox.textContent = "Fetching live data from Google Sheets...";
+  var cacheBustUrl = scriptUrl + (scriptUrl.indexOf("?") === -1 ? "?" : "&") + "t=" + Date.now();
+  fetch(cacheBustUrl)
+    .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
+    .then(function (data) {
+      applyLiveSheetPayload(data); updateConnectionBanner();
+      if (statusBox) statusBox.textContent = "Connected — synced live (" + new Date().toLocaleTimeString() + ").";
+      if (!silent) showToast("Synced live data from Google Sheets");
+      renderHero(); renderTabs(); renderSectionContent();
+      if (ui.isTeacherView) renderTeacherHeatmap();
+    })
+    .catch(function (err) {
+      if (statusBox) statusBox.textContent = "Sync failed (" + err.message + ").";
+      if (!silent) showToast("Sync failed — verify /exec URL");
+    });
+}
+function refreshStudentDropdown() {
+  var selectEl = document.getElementById("studentSelect");
+  var exists = appData.students.some(function (s) { return s.name === ui.selectedStudent; });
+  if (!exists && appData.students.length > 0) ui.selectedStudent = appData.students[0].name;
+  selectEl.innerHTML = appData.students.map(function (s) {
+    return '<option value="' + escapeHtml(s.name) + '"' + (s.name === ui.selectedStudent ? " selected" : "") + '>' + escapeHtml(s.name) + '</option>';
+  }).join("");
+}
 
-            }
-            var skillRecs = {}, syncedStudents = [];
-            for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
-              var sRow = secData.rows[sr], stName = String(sRow[0] || "").trim(); if (!stName) continue;
-              skillRecs[stName] = {};
-              skillCols.forEach(function (cInfo) { skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]); });
-              var parsedConf = confCol > -1 ? parseInt(sRow[confCol], 10) : NaN;
-              syncedStudents.push({ name: stName, confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4 });
-            }
-            if (syncedStudents.length > 0 && (secId === "skills" || secData.type === "skills_matrix")) appData.students = syncedStudents;
-            appData.sections[secId] = { sourceTab: secData.sourceTab || "Sheet1", items: skillCols.map(function (x) { return x.name; }), records: skillRecs };
-          }
-        });
-        if (payload.tutorials && typeof payload.tutorials === "object") {
-          Object.keys(payload.tutorials).forEach(function (tk) {
-            var tVal = payload.tutorials[tk];
-            appData.tutorials[tk] = typeof tVal === "string" ? tVal : (tVal && tVal.html !== undefined ? tVal.html : "");
-          });
-        }
-        refreshStudentDropdown();
-      }
-      function fetchLiveFromSheets(silent) {
-        if (!scriptUrl) { if (!silent) showToast("Paste your Apps Script /exec URL first"); return; }
-        var statusBox = document.getElementById("syncStatusBox");
-        if (statusBox) statusBox.textContent = "Fetching live data from Google Sheets...";
-        fetch(scriptUrl)
-          .then(function (res) { if (!res.ok) throw new Error("HTTP " + res.status); return res.json(); })
-          .then(function (data) {
-            applyLiveSheetPayload(data); updateConnectionBanner();
-            if (statusBox) statusBox.textContent = "Connected — synced live (" + new Date().toLocaleTimeString() + ").";
-            if (!silent) showToast("Synced live data from Google Sheets");
-            renderHero(); renderTabs(); renderSectionContent();
-            if (ui.isTeacherView) renderTeacherHeatmap();
-          })
-          .catch(function (err) {
-            if (statusBox) statusBox.textContent = "Sync failed (" + err.message + ").";
-            if (!silent) showToast("Sync failed — verify /exec URL");
-          });
-      }
-      function refreshStudentDropdown() {
-        var selectEl = document.getElementById("studentSelect");
-        var exists = appData.students.some(function (s) { return s.name === ui.selectedStudent; });
-        if (!exists && appData.students.length > 0) ui.selectedStudent = appData.students[0].name;
-        selectEl.innerHTML = appData.students.map(function (s) {
-          return '<option value="' + escapeHtml(s.name) + '"' + (s.name === ui.selectedStudent ? " selected" : "") + '>' + escapeHtml(s.name) + '</option>';
-        }).join("");
-      }
-      
 
       /* =====================================================================
          [JS 10] EVENT WIRING & INTERACTIONS
