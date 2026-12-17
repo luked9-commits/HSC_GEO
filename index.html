@@ -1,4 +1,4 @@
-v1.63
+v1.64
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -662,80 +662,34 @@ function readSheetObjects_(sheet) {
       }
       var scriptUrl = (readStoredUrl() || DEFAULT_SCRIPT_URL || "").trim();
 
-      /* =====================================================================
-         [JS 02] SEED TUTORIALS & FALLBACK PREVIEW DATA
+            /* =====================================================================
+         [JS 02] SEED TUTORIALS & EMPTY LIVE-SYNC STATE
          ===================================================================== */
       var SEED_TUTORIALS = {
-        "Distance": "<h2>Distance</h2><p>Source tab: <code>Sheet2</code> — Map &amp; scale distance workflow.</p><ol><li>Measure the distance between the two points using a ruler or string.</li><li>Multiply by the scale (for a ratio scale, work in centimetres first; for a linear scale, work out what 1 cm represents).</li><li>This gives the ground distance in cm.</li><li>Convert to the required measurement unit (metres or kilometres).</li></ol><div class=\"callout-box\"><strong>Check:</strong> Always state the final unit (m or km) clearly.</div>",
-        "Contour": "<h2>Contour Lines &amp; Contour Interval</h2><p>Source tab: <code>Sheet3</code> — Reading elevation and slope from contour lines.</p><ul><li>Find two consecutive index or labelled contour lines and count the intervals between them.</li><li>Divide the difference in elevation by the number of intervals to find the <strong>contour interval</strong>.</li><li>Closely spaced contours indicate a steep slope; widely spaced contours indicate a gentle slope.</li></ul>",
-        "Local Relief": "<h2>Local Relief</h2><p>Source tab: <code>Sheet4</code> — Difference in elevation within a specified area or between two points.</p><p><strong>Formula:</strong> <code>Local Relief = Highest Elevation − Lowest Elevation</code> (within the given map area or between the two nominated locations).</p>",
-        "Aspect": "<h2>Aspect</h2><p>Source tab: <code>Sheet5</code> — The compass direction a slope faces.</p><ul><li>Identify high ground (ridge/spur/hilltop) and lower ground (valley/creek/coast).</li><li>Look <strong>downhill</strong> (from higher elevation toward lower elevation) and read the compass bearing/direction (e.g., SE, NNW).</li></ul>",
-        "Density": "<h2>Density</h2><p>Source tab: <code>Sheet6</code> — Spatial concentration/distribution within a defined grid or area.</p><p><strong>Formula:</strong> <code>Density = Number of Features / Area (km² or grid squares)</code>.</p>",
-        "Gradient": "<h2>Gradient</h2><p>Source tab: <code>Sheet7</code> — Steepness of a slope expressed as a ratio or fraction.</p><ol><li>Find the difference in altitude (<strong>Vertical Interval / Rise</strong>) and convert both vertical and horizontal distances to the <strong>same unit</strong> (usually metres).</li><li>Measure the horizontal distance (<strong>Run</strong>) between the two points and convert to metres.</li><li>Express as <code>1 : (Horizontal Distance ÷ Vertical Interval)</code>.</li></ol>",
-        "Vertical Exaggeration": "<h2>Vertical Exaggeration</h2><p>Source tab: <code>Sheet8</code> — How much steeper the vertical scale of a cross-section is compared to the horizontal scale.</p><p><strong>Formula:</strong> <code>Vertical Exaggeration (VE) = Horizontal Scale Denominator ÷ Vertical Scale Denominator</code> (with both scales expressed in consistent units).</p>",
-        "Sight lines": "<h2>Sight Lines &amp; Intervisibility</h2><p>Source tab: <code>Sheet9</code> — Determining whether Point A can be seen from Point B.</p><ul><li>Draw or trace a straight line between Point A and Point B on the map or cross-section.</li><li>Check if any higher land (spur, ridge, or hill) rises above the straight line of sight between them.</li></ul>",
-        "Transects": "<h2>Transects</h2><p>Source tab: <code>Sheet10</code> — A line or strip across a landscape used to record changes in features or elevation.</p><ul><li>Mark start and end points along the transect line.</li><li>Record land use, vegetation, relief, or features at regular intervals along the line.</li></ul>",
-        "Weather": "<h2>Synoptic Charts &amp; Weather</h2><p>Source tab: <code>Sheet11</code> — Interpreting pressure systems, isobars, fronts, and wind.</p><ul><li><strong>High pressure (H):</strong> Generally clearer/settled conditions; winds spiral anticlockwise in the Southern Hemisphere.</li><li><strong>Low pressure (L):</strong> Associated with rising air, cloud, and potential rain; winds spiral clockwise in the Southern Hemisphere.</li><li>Closer isobars indicate stronger wind speeds.</li></ul>",
-        "Scale": "<h2>Scale</h2><p>Source tab: <code>Sheet12</code> — Converting between map distance and real-world ground distance.</p><p>Supports linear scale bars, statement scales, and representative fractions / ratio scales (e.g., <code>1:25 000</code> means 1 cm on the map = 25 000 cm = 250 m on the ground).</p>",
-        "Ternary": "<h2>Ternary Graphs</h2><p>Source tab: <code>Sheet13</code> — Reading three-variable percentage compositions (summing to 100%).</p><p>Follow the grid lines parallel to the axis <em>before</em> the axis you are reading (each axis runs at 60° to its neighbours).</p>",
-        "Precis": "<h2>Précis Maps</h2><p>Source tab: <code>Sheet15</code> — A simplified sketch map highlighting key spatial patterns and land uses.</p><ul><li>Include title, north point, legend/key, and border.</li><li>Group similar land uses or features into clear categories rather than copying every minor detail.</li></ul>",
-        "Shadow/time": "<h2>Shadow Angles, Bearings &amp; Time Differences</h2><p>Source tab: <code>Sheet16</code> — Solar position, shadow direction, and time zones/longitude.</p><ul><li>In the Southern Hemisphere around midday, shadows typically fall southward/along the sun-shadow line opposite the sun's bearing.</li><li>Earth rotates 360° in 24 hours (<strong>15° of longitude per hour</strong>, or 1° every 4 minutes).</li></ul>"
+        "Distance": "<h2>Distance</h2><p>Map &amp; scale distance workflow.</p><ol><li>Measure the distance between the two points using a ruler or string.</li><li>Multiply by the scale (for a ratio scale, work in centimetres first; for a linear scale, work out what 1 cm represents).</li><li>This gives the ground distance in cm.</li><li>Convert to the required measurement unit (metres or kilometres).</li></ol><div class=\"callout-box\"><strong>Check:</strong> Always state the final unit (m or km) clearly.</div>",
+        "Contour": "<h2>Contour Lines &amp; Contour Interval</h2><p>Reading elevation and slope from contour lines.</p><ul><li>Find two consecutive index or labelled contour lines and count the intervals between them.</li><li>Divide the difference in elevation by the number of intervals to find the <strong>contour interval</strong>.</li><li>Closely spaced contours indicate a steep slope; widely spaced contours indicate a gentle slope.</li></ul>",
+        "Local Relief": "<h2>Local Relief</h2><p>Difference in elevation within a specified area or between two points.</p><p><strong>Formula:</strong> <code>Local Relief = Highest Elevation − Lowest Elevation</code> (within the given map area or between the two nominated locations).</p>",
+        "Aspect": "<h2>Aspect</h2><p>The compass direction a slope faces.</p><ul><li>Identify high ground (ridge/spur/hilltop) and lower ground (valley/creek/coast).</li><li>Look <strong>downhill</strong> (from higher elevation toward lower elevation) and read the compass bearing/direction (e.g., SE, NNW).</li></ul>",
+        "Density": "<h2>Density</h2><p>Spatial concentration/distribution within a defined grid or area.</p><p><strong>Formula:</strong> <code>Density = Number of Features / Area (km² or grid squares)</code>.</p>",
+        "Gradient": "<h2>Gradient</h2><p>Steepness of a slope expressed as a ratio or fraction.</p><ol><li>Find the difference in altitude (<strong>Vertical Interval / Rise</strong>) and convert both vertical and horizontal distances to the <strong>same unit</strong> (usually metres).</li><li>Measure the horizontal distance (<strong>Run</strong>) between the two points and convert to metres.</li><li>Express as <code>1 : (Horizontal Distance ÷ Vertical Interval)</code>.</li></ol>",
+        "Vertical Exaggeration": "<h2>Vertical Exaggeration</h2><p>How much steeper the vertical scale of a cross-section is compared to the horizontal scale.</p><p><strong>Formula:</strong> <code>Vertical Exaggeration (VE) = Horizontal Scale Denominator ÷ Vertical Scale Denominator</code> (with both scales expressed in consistent units).</p>",
+        "Sight lines": "<h2>Sight Lines &amp; Intervisibility</h2><p>Determining whether Point A can be seen from Point B.</p><ul><li>Draw or trace a straight line between Point A and Point B on the map or cross-section.</li><li>Check if any higher land (spur, ridge, or hill) rises above the straight line of sight between them.</li></ul>",
+        "Transects": "<h2>Transects</h2><p>A line or strip across a landscape used to record changes in features or elevation.</p><ul><li>Mark start and end points along the transect line.</li><li>Record land use, vegetation, relief, or features at regular intervals along the line.</li></ul>",
+        "Weather": "<h2>Synoptic Charts &amp; Weather</h2><p>Interpreting pressure systems, isobars, fronts, and wind.</p><ul><li><strong>High pressure (H):</strong> Generally clearer/settled conditions; winds spiral anticlockwise in the Southern Hemisphere.</li><li><strong>Low pressure (L):</strong> Associated with rising air, cloud, and potential rain; winds spiral clockwise in the Southern Hemisphere.</li><li>Closer isobars indicate stronger wind speeds.</li></ul>",
+        "Scale": "<h2>Scale</h2><p>Converting between map distance and real-world ground distance.</p><p>Supports linear scale bars, statement scales, and representative fractions / ratio scales (e.g., <code>1:25 000</code> means 1 cm on the map = 25 000 cm = 250 m on the ground).</p>",
+        "Ternary": "<h2>Ternary Graphs</h2><p>Reading three-variable percentage compositions (summing to 100%).</p><p>Follow the grid lines parallel to the axis <em>before</em> the axis you are reading (each axis runs at 60° to its neighbours).</p>",
+        "Precis": "<h2>Précis Maps</h2><p>A simplified sketch map highlighting key spatial patterns and land uses.</p><ul><li>Include title, north point, legend/key, and border.</li><li>Group similar land uses or features into clear categories rather than copying every minor detail.</li></ul>",
+        "Shadow/time": "<h2>Shadow Angles, Bearings &amp; Time Differences</h2><p>Solar position, shadow direction, and time zones/longitude.</p><ul><li>In the Southern Hemisphere around midday, shadows typically fall southward/along the sun-shadow line opposite the sun's bearing.</li><li>Earth rotates 360° in 24 hours (<strong>15° of longitude per hour</strong>, or 1° every 4 minutes).</li></ul>"
       };
 
       var appData = {
-        _Config: [
-          { Section_ID: "skills", Title: "Geographical Skills", Short_Title: "Skills (14)", Type: "skills_matrix", Source_Tab: "Sheet1", Visible: true, Description: "Stage 6 topographic, synoptic, statistical & spatial skills (Sheet1)." },
-          { Section_ID: "gi", Title: "Geographical Investigation", Short_Title: "GI Project", Type: "gi_tracker", Source_Tab: "GI", Visible: true, Description: "Individual fieldwork inquiry question & 11 research milestones (GI tab)." }
-        ],
-        students: [
-          { name: "Dimitri", confidence: 4 }, { name: "Ali", confidence: 4 }, { name: "Abbi", confidence: 5 },
-          { name: "Sarah", confidence: 4 }, { name: "Harrison", confidence: 3 }, { name: "Christy", confidence: 4 },
-          { name: "Evie", confidence: 3 }, { name: "Jacob", confidence: 3 },
-          { name: "Caitlin", confidence: 4 }, { name: "Matthew", confidence: 2 }, { name: "Hazel", confidence: 4 },
-          { name: "Aidyn", confidence: 3 }, { name: "Noah", confidence: 4 }, { name: "Dylan", confidence: 3 },
-          { name: "Kyan", confidence: 4 }, { name: "Jesse", confidence: 3 }, { name: "Amelia", confidence: 5 },
-          { name: "Teagan", confidence: 4 }
-        ],
+        _Config: [],
+        students: [],
         sections: {
           skills: {
             sourceTab: "Sheet1",
-            items: ["Distance","Contour","Local Relief","Aspect","Density","Gradient","Vertical Exaggeration","Sight lines","Transects","Weather","Scale","Ternary","Precis","Shadow/time"],
-            records: {
-              "Dimitri":  { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": false, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Ali":      { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": true, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Abbi":     { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": true, "Sight lines": true, "Transects": false, "Weather": true, "Scale": true, "Ternary": true, "Precis": true, "Shadow/time": false },
-              "Sarah":    { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": true, "Transects": true, "Weather": true, "Scale": true, "Ternary": false, "Precis": true, "Shadow/time": false },
-              "Harrison": { "Distance": true, "Contour": true, "Local Relief": false, "Aspect": true, "Density": false, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Christy":  { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": true, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": true, "Precis": false, "Shadow/time": false },
-              "Evie":     { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": false, "Density": true, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": false, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Jacob":    { "Distance": true, "Contour": false, "Local Relief": true, "Aspect": true, "Density": false, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Caitlin":  { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": true, "Transects": false, "Weather": true, "Scale": true, "Ternary": true, "Precis": false, "Shadow/time": false },
-              "Matthew":  { "Distance": true, "Contour": true, "Local Relief": false, "Aspect": false, "Density": false, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": false, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Hazel":    { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": true, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": true, "Shadow/time": false },
-              "Aidyn":    { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": false, "Density": false, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Noah":     { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Dylan":    { "Distance": true, "Contour": true, "Local Relief": false, "Aspect": true, "Density": false, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": false, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Kyan":     { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": true, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Jesse":    { "Distance": true, "Contour": false, "Local Relief": true, "Aspect": false, "Density": false, "Gradient": false, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false },
-              "Amelia":   { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": true, "Sight lines": true, "Transects": false, "Weather": true, "Scale": true, "Ternary": true, "Precis": true, "Shadow/time": false },
-              "Teagan":   { "Distance": true, "Contour": true, "Local Relief": true, "Aspect": true, "Density": true, "Gradient": true, "Vertical Exaggeration": false, "Sight lines": false, "Transects": false, "Weather": true, "Scale": true, "Ternary": false, "Precis": false, "Shadow/time": false }
-            }
-          },
-          gi: {
-            sourceTab: "GI",
-            items: ["Inquiry Question","Aims (2-4)","Hypotheses (for each aim)","Methodology","Ethical considerations","Primary Data","Secondary Data","Data presented","Findings synthesised","Conclusions","Personal research evaluation"],
-            projects: {
-              "Dimitri":  { topic: "Walkability and pedestrian safety", inquiryQuestion: "To what extent does streetscape design affect pedestrian safety and walkability in local commercial centres?" },
-              "Ali":      { topic: "Floodplain development in Camden", inquiryQuestion: "How is floodplain development affecting communities and urban resilience in Camden?" },
-              "Abbi":     { topic: "A Weekend In Winter - Weather Observation", inquiryQuestion: "How do synoptic pressure systems influence local microclimate conditions over a winter weekend?" },
-              "Sarah":    { topic: "Urban renewal and demographic change", inquiryQuestion: "How has medium-density urban consolidation altered community character and housing affordability?" },
-              "Harrison": { topic: "Impact of the new WSI airport on local communities", inquiryQuestion: "What are the perceived socio-economic and environmental impacts of the Western Sydney International Airport on surrounding communities?" }
-            },
-            records: {
-              "Dimitri":  { "Inquiry Question": true, "Aims (2-4)": true, "Hypotheses (for each aim)": true, "Methodology": true, "Ethical considerations": true, "Primary Data": true, "Secondary Data": true, "Data presented": true, "Findings synthesised": true, "Conclusions": false, "Personal research evaluation": false },
-              "Ali":      { "Inquiry Question": true, "Aims (2-4)": true, "Hypotheses (for each aim)": true, "Methodology": true, "Ethical considerations": true, "Primary Data": true, "Secondary Data": true, "Data presented": false, "Findings synthesised": false, "Conclusions": false, "Personal research evaluation": false },
-              "Abbi":     { "Inquiry Question": true, "Aims (2-4)": true, "Hypotheses (for each aim)": true, "Methodology": true, "Ethical considerations": true, "Primary Data": true, "Secondary Data": true, "Data presented": true, "Findings synthesised": true, "Conclusions": true, "Personal research evaluation": false },
-              "Harrison": { "Inquiry Question": true, "Aims (2-4)": true, "Hypotheses (for each aim)": true, "Methodology": true, "Ethical considerations": true, "Primary Data": false, "Secondary Data": true, "Data presented": false, "Findings synthesised": false, "Conclusions": false, "Personal research evaluation": false },            }
+            items: [],
+            records: {}
           }
         },
         tutorials: (function () {
@@ -745,6 +699,7 @@ function readSheetObjects_(sheet) {
           return copy;
         })()
       };
+
 
       /* =====================================================================
          [JS 03] SHEETS WRITE-BACK & HELPERS
