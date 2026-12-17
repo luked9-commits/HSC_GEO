@@ -1,3 +1,4 @@
+v1.61
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -276,15 +277,13 @@
         </div>
       </div>
 
-      <div class="topbar-controls">
-        <button type="button" id="btnQuickRefresh" class="btn btn-emerald" title="Reload live data from Google Sheets">↻ Sync Now</button>
-        <button type="button" id="btnOpenSyncModal" class="btn btn-outline">Web App URL</button>
-        <button type="button" id="btnOpenBackendModal" class="btn btn-outline">Apps Script (Code.gs)</button>
+            <div class="topbar-controls">
         <div id="studentPickerWrap" class="student-picker">
           <label for="studentSelect">Student:</label>
           <select id="studentSelect"></select>
         </div>
-        <button type="button" id="btnToggleTeacherView" class="btn btn-navy">Teacher Cohort Heatmap</button>
+        <button type="button" id="btnToggleTeacherView" class="btn btn-navy">Cohort Map</button>
+        <button type="button" id="btnOpenAdminModal" class="btn btn-outline">Admin</button>
       </div>
     </div>
   </header>
@@ -310,8 +309,8 @@
             <span id="heroOverallText">0% Overall Mastery</span>
           </div>
           <h1 class="hero-title" id="heroGreeting">Welcome back, Dimitri</h1>
-          <p class="hero-desc">
-            Track your 14 geographical skills (<code>Sheet1</code>) and Geographical Investigation milestones (<code>GI</code>). Open any skill's guide directly from the <strong>Geographical Skills</strong> tab.
+                    <p class="hero-desc">
+            Track your 14 geographical skills. Open any skill's guide directly from the <strong>Geographical Skills</strong> tab.
           </p>
           <div class="confidence-bar">
             <span class="confidence-label">Exam Confidence:</span>
@@ -609,6 +608,38 @@ function readSheetObjects_(sheet) {
     </div>
   </div>
 
+  <div id="adminModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="adminModalHeading">
+    <div class="modal-window modal-sm">
+      <div class="modal-header">
+        <div>
+          <div style="font-size:0.7rem; font-weight:800; color:var(--gold); text-transform:uppercase;">Teacher Access Only</div>
+          <h3 id="adminModalHeading">Admin Controls</h3>
+        </div>
+        <button type="button" id="btnCloseAdminModal" class="close-x" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body" style="display:flex; flex-direction:column; gap:0.85rem;">
+        <div id="adminLockPane">
+          <label class="field-label" for="inputAdminPassword">Enter Admin Password</label>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="password" id="inputAdminPassword" class="text-input" placeholder="Password..." />
+            <button type="button" id="btnUnlockAdmin" class="btn btn-navy">Unlock</button>
+          </div>
+          <p id="adminPassError" style="font-size:0.76rem; font-weight:700; color:var(--rose); margin-top:0.35rem;" class="hidden">Incorrect password.</p>
+        </div>
+        <div id="adminToolsPane" class="hidden" style="display:flex; flex-direction:column; gap:0.6rem;">
+          <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.25rem;">Manage Google Sheets syncing and backend configuration:</p>
+          <button type="button" id="btnQuickRefresh" class="btn btn-emerald" title="Reload live data from Google Sheets">↻ Sync Now</button>
+          <button type="button" id="btnOpenSyncModal" class="btn btn-outline">Web App URL</button>
+          <button type="button" id="btnOpenBackendModal" class="btn btn-outline">Apps Script (Code.gs)</button>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content:flex-end;">
+        <button type="button" id="btnFooterCloseAdmin" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+  </div>
+
+  
   <div id="toastStack" class="toast-stack"></div>
 
   <script>
@@ -1252,7 +1283,7 @@ function refreshStudentDropdown() {
         document.getElementById("studentView").classList.toggle("hidden", ui.isTeacherView);
         document.getElementById("teacherView").classList.toggle("hidden", !ui.isTeacherView);
         document.getElementById("studentPickerWrap").classList.toggle("hidden", ui.isTeacherView);
-        document.getElementById("btnToggleTeacherView").textContent = ui.isTeacherView ? "Back to Student View" : "Teacher Cohort Heatmap";
+        document.getElementById("btnToggleTeacherView").textContent = ui.isTeacherView ? "Back to Student View" : "Cohort Map";
         if (ui.isTeacherView) renderTeacherHeatmap();
         else { renderHero(); renderTabs(); renderSectionContent(); }
       }
@@ -1332,6 +1363,35 @@ function refreshStudentDropdown() {
       document.getElementById("btnFooterCloseBackend").addEventListener("click", closeBackendModal);
       document.getElementById("backendModal").addEventListener("click", function (e) { if (e.target.id === "backendModal") closeBackendModal(); });
       document.getElementById("btnCopyAppsScript").addEventListener("click", function () {
+              var ADMIN_PASS = "ld9geo";
+      var adminUnlocked = false;
+      function openAdminModal() {
+        document.getElementById("adminPassError").classList.add("hidden");
+        document.getElementById("inputAdminPassword").value = "";
+        document.getElementById("adminLockPane").classList.toggle("hidden", adminUnlocked);
+        document.getElementById("adminToolsPane").classList.toggle("hidden", !adminUnlocked);
+        document.getElementById("adminModal").classList.remove("hidden");
+        if (!adminUnlocked) setTimeout(function () { document.getElementById("inputAdminPassword").focus(); }, 30);
+      }
+      function closeAdminModal() { document.getElementById("adminModal").classList.add("hidden"); }
+      function tryUnlockAdmin() {
+        var val = document.getElementById("inputAdminPassword").value;
+        if (val === ADMIN_PASS) {
+          adminUnlocked = true;
+          document.getElementById("adminPassError").classList.add("hidden");
+          document.getElementById("adminLockPane").classList.add("hidden");
+          document.getElementById("adminToolsPane").classList.remove("hidden");
+        } else {
+          document.getElementById("adminPassError").classList.remove("hidden");
+        }
+      }
+      document.getElementById("btnOpenAdminModal").addEventListener("click", openAdminModal);
+      document.getElementById("btnCloseAdminModal").addEventListener("click", closeAdminModal);
+      document.getElementById("btnFooterCloseAdmin").addEventListener("click", closeAdminModal);
+      document.getElementById("adminModal").addEventListener("click", function (e) { if (e.target.id === "adminModal") closeAdminModal(); });
+      document.getElementById("btnUnlockAdmin").addEventListener("click", tryUnlockAdmin);
+      document.getElementById("inputAdminPassword").addEventListener("keydown", function (e) { if (e.key === "Enter") tryUnlockAdmin(); });
+
         var ta = document.createElement("textarea"); ta.value = document.getElementById("appsScriptBox").textContent;
         document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
         showToast("Copied Google Apps Script Code.gs!");
@@ -1342,6 +1402,7 @@ function refreshStudentDropdown() {
           if (!document.getElementById("guideModal").classList.contains("hidden")) closeGuideModal();
           if (!document.getElementById("syncModal").classList.contains("hidden")) closeSyncModal();
           if (!document.getElementById("backendModal").classList.contains("hidden")) closeBackendModal();
+          if (!document.getElementById("adminModal").classList.contains("hidden")) closeAdminModal();
         }
       });
 
