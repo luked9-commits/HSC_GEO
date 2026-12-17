@@ -1,4 +1,4 @@
-v1.62
+v1.63
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1201,7 +1201,7 @@ function refreshStudentDropdown() {
 
 
 
-            /* =====================================================================
+                  /* =====================================================================
          [JS 10] EVENT WIRING & INTERACTIONS
          ===================================================================== */
       refreshStudentDropdown();
@@ -1476,7 +1476,72 @@ function refreshStudentDropdown() {
         document.getElementById("backendModal").classList.add("hidden");
       }
 
-      document.getElementById("btnOpenBackendModal").addEventListener
+      document.getElementById("btnOpenBackendModal").addEventListener("click", openBackendModal);
+      document.getElementById("btnCloseBackendModal").addEventListener("click", closeBackendModal);
+      document.getElementById("btnFooterCloseBackend").addEventListener("click", closeBackendModal);
+      document.getElementById("backendModal").addEventListener("click", function (e) {
+        if (e.target.id === "backendModal") closeBackendModal();
+      });
+      document.getElementById("btnCopyAppsScript").addEventListener("click", function () {
+        var ta = document.createElement("textarea");
+        ta.value = document.getElementById("appsScriptBox").textContent;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("Copied Google Apps Script Code.gs!");
+      });
+
+      var ADMIN_PASS = "ld9geo";
+      var adminUnlocked = false;
+
+      function openAdminModal() {
+        document.getElementById("adminPassError").classList.add("hidden");
+        document.getElementById("inputAdminPassword").value = "";
+        document.getElementById("adminLockPane").classList.toggle("hidden", adminUnlocked);
+        document.getElementById("adminToolsPane").classList.toggle("hidden", !adminUnlocked);
+        document.getElementById("adminModal").classList.remove("hidden");
+        if (!adminUnlocked) {
+          setTimeout(function () {
+            document.getElementById("inputAdminPassword").focus();
+          }, 30);
+        }
+      }
+      function closeAdminModal() {
+        document.getElementById("adminModal").classList.add("hidden");
+      }
+      function tryUnlockAdmin() {
+        var val = document.getElementById("inputAdminPassword").value;
+        if (val === ADMIN_PASS) {
+          adminUnlocked = true;
+          document.getElementById("adminPassError").classList.add("hidden");
+          document.getElementById("adminLockPane").classList.add("hidden");
+          document.getElementById("adminToolsPane").classList.remove("hidden");
+        } else {
+          document.getElementById("adminPassError").classList.remove("hidden");
+        }
+      }
+
+      document.getElementById("btnOpenAdminModal").addEventListener("click", openAdminModal);
+      document.getElementById("btnCloseAdminModal").addEventListener("click", closeAdminModal);
+      document.getElementById("btnFooterCloseAdmin").addEventListener("click", closeAdminModal);
+      document.getElementById("adminModal").addEventListener("click", function (e) {
+        if (e.target.id === "adminModal") closeAdminModal();
+      });
+      document.getElementById("btnUnlockAdmin").addEventListener("click", tryUnlockAdmin);
+      document.getElementById("inputAdminPassword").addEventListener("keydown", function (e) {
+        if (e.key === "Enter") tryUnlockAdmin();
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") {
+          if (!document.getElementById("guideModal").classList.contains("hidden")) closeGuideModal();
+          if (!document.getElementById("syncModal").classList.contains("hidden")) closeSyncModal();
+          if (!document.getElementById("backendModal").classList.contains("hidden")) closeBackendModal();
+          if (!document.getElementById("adminModal").classList.contains("hidden")) closeAdminModal();
+        }
+      });
+
 
 
       /* =====================================================================
