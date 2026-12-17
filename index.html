@@ -1,4 +1,4 @@
-v1.61
+v1.62
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1201,38 +1201,59 @@ function refreshStudentDropdown() {
 
 
 
-      /* =====================================================================
+            /* =====================================================================
          [JS 10] EVENT WIRING & INTERACTIONS
          ===================================================================== */
       refreshStudentDropdown();
       updateConnectionBanner();
 
       document.getElementById("studentSelect").addEventListener("change", function (e) {
-        ui.selectedStudent = e.target.value; renderHero(); renderTabs(); renderSectionContent();
+        ui.selectedStudent = e.target.value;
+        renderHero();
+        renderTabs();
+        renderSectionContent();
       });
+
       document.getElementById("btnQuickRefresh").addEventListener("click", function () {
-        if (!scriptUrl) { openSyncModal(); return; } fetchLiveFromSheets(false);
+        if (!scriptUrl) {
+          openSyncModal();
+          return;
+        }
+        fetchLiveFromSheets(false);
       });
+
       document.getElementById("btnBannerConnect").addEventListener("click", openSyncModal);
 
       document.addEventListener("click", function (e) {
         var guideBtn = e.target.closest("[data-open-guide]");
-        if (guideBtn) { openGuideModal(guideBtn.getAttribute("data-open-guide")); return; }
+        if (guideBtn) {
+          openGuideModal(guideBtn.getAttribute("data-open-guide"));
+          return;
+        }
 
         var tabBtn = e.target.closest("[data-tab], [data-jump-tab]");
         if (tabBtn) {
           ui.activeTab = tabBtn.getAttribute("data-tab") || tabBtn.getAttribute("data-jump-tab");
-          renderHero(); renderTabs(); renderSectionContent(); return;
+          renderHero();
+          renderTabs();
+          renderSectionContent();
+          return;
         }
 
         var starBtn = e.target.closest("[data-star]");
         if (starBtn) {
           var rating = parseInt(starBtn.getAttribute("data-star"), 10);
           for (var s = 0; s < appData.students.length; s++) {
-            if (appData.students[s].name === ui.selectedStudent) { appData.students[s].confidence = rating; break; }
+            if (appData.students[s].name === ui.selectedStudent) {
+              appData.students[s].confidence = rating;
+              break;
+            }
           }
           renderHero();
-          postToSheets({ action: "updateConfidence", sheetName: "Sheet1", student: ui.selectedStudent, value: rating }, "Saved confidence (" + rating + "/5) to Google Sheets");
+          postToSheets(
+            { action: "updateConfidence", sheetName: "Sheet1", student: ui.selectedStudent, value: rating },
+            "Saved confidence (" + rating + "/5) to Google Sheets"
+          );
           return;
         }
 
@@ -1246,8 +1267,19 @@ function refreshStudentDropdown() {
           if (!sec.records[ui.selectedStudent]) sec.records[ui.selectedStudent] = {};
           var nextVal = !sec.records[ui.selectedStudent][itemKey];
           sec.records[ui.selectedStudent][itemKey] = nextVal;
-          renderHero(); renderTabs(); renderSectionContent();
-          postToSheets({ action: "updateCell", sheetName: sec.sourceTab || (secId === "gi" ? "GI" : "Sheet1"), student: ui.selectedStudent, column: itemKey, value: nextVal }, 'Saved "' + itemKey + '" (' + (nextVal ? "Mastered" : "In Progress") + ") to Google Sheets");
+          renderHero();
+          renderTabs();
+          renderSectionContent();
+          postToSheets(
+            {
+              action: "updateCell",
+              sheetName: sec.sourceTab || (secId === "gi" ? "GI" : "Sheet1"),
+              student: ui.selectedStudent,
+              column: itemKey,
+              value: nextVal
+            },
+            'Saved "' + itemKey + '" (' + (nextVal ? "Mastered" : "In Progress") + ") to Google Sheets"
+          );
           return;
         }
 
@@ -1256,26 +1288,60 @@ function refreshStudentDropdown() {
           var qVal = document.getElementById("giQuestionField").value.trim();
           if (!appData.sections.gi.projects) appData.sections.gi.projects = {};
           appData.sections.gi.projects[ui.selectedStudent] = { topic: topicVal, inquiryQuestion: qVal };
-          postToSheets({ action: "updateCell", sheetName: appData.sections.gi.sourceTab || "GI", student: ui.selectedStudent, column: "Topic", value: topicVal }, "Saved GI Topic & Inquiry Question to Google Sheets");
+          postToSheets(
+            {
+              action: "updateCell",
+              sheetName: appData.sections.gi.sourceTab || "GI",
+              student: ui.selectedStudent,
+              column: "Topic",
+              value: topicVal
+            },
+            "Saved GI Topic & Inquiry Question to Google Sheets"
+          );
           if (scriptUrl) {
-            fetch(scriptUrl, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "updateCell", sheetName: appData.sections.gi.sourceTab || "GI", student: ui.selectedStudent, column: "Inquiry Question", value: qVal }) }).catch(function () {});
+            fetch(scriptUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body: JSON.stringify({
+                action: "updateCell",
+                sheetName: appData.sections.gi.sourceTab || "GI",
+                student: ui.selectedStudent,
+                column: "Inquiry Question",
+                value: qVal
+              })
+            }).catch(function () {});
           }
           return;
         }
 
         var heatCell = e.target.closest("[data-heatmap-student]");
         if (heatCell) {
-          var stName = heatCell.getAttribute("data-heatmap-student"), skName = heatCell.getAttribute("data-heatmap-skill");
+          var stName = heatCell.getAttribute("data-heatmap-student");
+          var skName = heatCell.getAttribute("data-heatmap-skill");
           if (!appData.sections.skills.records[stName]) appData.sections.skills.records[stName] = {};
           var newCellVal = !appData.sections.skills.records[stName][skName];
           appData.sections.skills.records[stName][skName] = newCellVal;
           renderTeacherHeatmap();
-          postToSheets({ action: "updateCell", sheetName: appData.sections.skills.sourceTab || "Sheet1", student: stName, column: skName, value: newCellVal }, "Saved " + stName + " — " + skName + " to Google Sheets");
+          postToSheets(
+            {
+              action: "updateCell",
+              sheetName: appData.sections.skills.sourceTab || "Sheet1",
+              student: stName,
+              column: skName,
+              value: newCellVal
+            },
+            "Saved " + stName + " — " + skName + " to Google Sheets"
+          );
           return;
         }
 
         var inspectBtn = e.target.closest("[data-inspect-student]");
-        if (inspectBtn) { ui.selectedStudent = inspectBtn.getAttribute("data-inspect-student"); refreshStudentDropdown(); toggleTeacherView(); }
+        if (inspectBtn) {
+          ui.selectedStudent = inspectBtn.getAttribute("data-inspect-student");
+          refreshStudentDropdown();
+          toggleTeacherView();
+        }
       });
 
       function toggleTeacherView() {
@@ -1285,14 +1351,24 @@ function refreshStudentDropdown() {
         document.getElementById("studentPickerWrap").classList.toggle("hidden", ui.isTeacherView);
         document.getElementById("btnToggleTeacherView").textContent = ui.isTeacherView ? "Back to Student View" : "Cohort Map";
         if (ui.isTeacherView) renderTeacherHeatmap();
-        else { renderHero(); renderTabs(); renderSectionContent(); }
+        else {
+          renderHero();
+          renderTabs();
+          renderSectionContent();
+        }
       }
+
       document.getElementById("btnToggleTeacherView").addEventListener("click", toggleTeacherView);
-      document.getElementById("cohortFilterInput").addEventListener("input", function (e) { ui.cohortFilter = e.target.value; renderTeacherHeatmap(); });
+      document.getElementById("cohortFilterInput").addEventListener("input", function (e) {
+        ui.cohortFilter = e.target.value;
+        renderTeacherHeatmap();
+      });
 
       document.getElementById("btnCloseGuideModal").addEventListener("click", closeGuideModal);
       document.getElementById("btnFooterCloseGuide").addEventListener("click", closeGuideModal);
-      document.getElementById("guideModal").addEventListener("click", function (e) { if (e.target.id === "guideModal") closeGuideModal(); });
+      document.getElementById("guideModal").addEventListener("click", function (e) {
+        if (e.target.id === "guideModal") closeGuideModal();
+      });
       document.getElementById("btnModeEdit").addEventListener("click", function () { setGuideMode("edit"); });
       document.getElementById("btnModePreview").addEventListener("click", function () { setGuideMode("preview"); });
       document.getElementById("btnSaveGuide").addEventListener("click", saveActiveGuide);
@@ -1305,106 +1381,103 @@ function refreshStudentDropdown() {
           document.execCommand(this.getAttribute("data-cmd"), false, this.getAttribute("data-val") || null);
         });
       });
+
       document.getElementById("btnInsertCallout").addEventListener("click", function () {
         insertHtmlAtCursor('<div class="callout-box"><strong>Key Note / Formula:</strong> Type here...</div><p><br></p>');
       });
+
       document.getElementById("inputUploadImage").addEventListener("change", function (e) {
-        var file = e.target.files && e.target.files[0]; if (!file) return;
+        var file = e.target.files && e.target.files[0];
+        if (!file) return;
         var reader = new FileReader();
-        reader.onload = function () { insertImageElement(String(reader.result || ""), file.name); showToast("Inserted image: " + file.name); };
-        reader.readAsDataURL(file); e.target.value = "";
+        reader.onload = function () {
+          insertImageElement(String(reader.result || ""), file.name);
+          showToast("Inserted image: " + file.name);
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
       });
+
       document.getElementById("btnToggleUrlBar").addEventListener("click", function () {
-        var bar = document.getElementById("imageUrlBar"); bar.classList.toggle("hidden");
+        var bar = document.getElementById("imageUrlBar");
+        bar.classList.toggle("hidden");
         if (!bar.classList.contains("hidden")) document.getElementById("inputImageUrl").focus();
       });
+
       document.getElementById("btnConfirmImageUrl").addEventListener("click", function () {
         var src = document.getElementById("inputImageUrl").value.trim();
-        if (!src) { showToast("Please paste an image URL first"); return; }
+        if (!src) {
+          showToast("Please paste an image URL first");
+          return;
+        }
         insertImageElement(src, document.getElementById("inputImageCaption").value.trim());
-        document.getElementById("inputImageUrl").value = ""; document.getElementById("inputImageCaption").value = "";
-        document.getElementById("imageUrlBar").classList.add("hidden"); showToast("Inserted image from URL");
+        document.getElementById("inputImageUrl").value = "";
+        document.getElementById("inputImageCaption").value = "";
+        document.getElementById("imageUrlBar").classList.add("hidden");
+        showToast("Inserted image from URL");
       });
+
       document.getElementById("richEditorCanvas").addEventListener("paste", function (e) {
-        var items = e.clipboardData && e.clipboardData.items; if (!items) return;
+        var items = e.clipboardData && e.clipboardData.items;
+        if (!items) return;
         for (var i = 0; i < items.length; i++) {
           if (items[i].type && items[i].type.indexOf("image/") === 0) {
-            e.preventDefault(); var file = items[i].getAsFile(); if (!file) continue;
+            e.preventDefault();
+            var file = items[i].getAsFile();
+            if (!file) continue;
             var reader = new FileReader();
-            reader.onload = function () { insertImageElement(String(reader.result || ""), ""); showToast("Pasted screenshot into guide!"); };
-            reader.readAsDataURL(file); break;
+            reader.onload = function () {
+              insertImageElement(String(reader.result || ""), "");
+              showToast("Pasted screenshot into guide!");
+            };
+            reader.readAsDataURL(file);
+            break;
           }
         }
       });
 
       function openSyncModal() {
         document.getElementById("inputAppsScriptUrl").value = scriptUrl;
-        document.getElementById("syncStatusBox").textContent = scriptUrl ? "Connected URL: " + scriptUrl : "Status: No Web App URL set yet.";
+        document.getElementById("syncStatusBox").textContent = scriptUrl
+          ? "Connected URL: " + scriptUrl
+          : "Status: No Web App URL set yet.";
         document.getElementById("syncModal").classList.remove("hidden");
       }
-      function closeSyncModal() { document.getElementById("syncModal").classList.add("hidden"); }
+      function closeSyncModal() {
+        document.getElementById("syncModal").classList.add("hidden");
+      }
+
       document.getElementById("btnOpenSyncModal").addEventListener("click", openSyncModal);
       document.getElementById("btnCloseSyncModal").addEventListener("click", closeSyncModal);
       document.getElementById("btnFooterCloseSync").addEventListener("click", closeSyncModal);
-      document.getElementById("syncModal").addEventListener("click", function (e) { if (e.target.id === "syncModal") closeSyncModal(); });
+      document.getElementById("syncModal").addEventListener("click", function (e) {
+        if (e.target.id === "syncModal") closeSyncModal();
+      });
       document.getElementById("btnSaveScriptUrlOnly").addEventListener("click", function () {
-        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim(); writeStoredUrl(scriptUrl); updateConnectionBanner();
-        document.getElementById("syncStatusBox").textContent = scriptUrl ? "Saved Web App URL." : "Cleared Web App URL.";
+        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim();
+        writeStoredUrl(scriptUrl);
+        updateConnectionBanner();
+        document.getElementById("syncStatusBox").textContent = scriptUrl
+          ? "Saved Web App URL."
+          : "Cleared Web App URL.";
         showToast(scriptUrl ? "Saved Web App URL" : "Cleared Web App URL");
       });
       document.getElementById("btnPullLiveSheet").addEventListener("click", function () {
-        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim(); writeStoredUrl(scriptUrl); updateConnectionBanner(); fetchLiveFromSheets(false);
+        scriptUrl = document.getElementById("inputAppsScriptUrl").value.trim();
+        writeStoredUrl(scriptUrl);
+        updateConnectionBanner();
+        fetchLiveFromSheets(false);
       });
 
-      function openBackendModal() { document.getElementById("backendModal").classList.remove("hidden"); }
-      function closeBackendModal() { document.getElementById("backendModal").classList.add("hidden"); }
-      document.getElementById("btnOpenBackendModal").addEventListener("click", openBackendModal);
-      document.getElementById("btnCloseBackendModal").addEventListener("click", closeBackendModal);
-      document.getElementById("btnFooterCloseBackend").addEventListener("click", closeBackendModal);
-      document.getElementById("backendModal").addEventListener("click", function (e) { if (e.target.id === "backendModal") closeBackendModal(); });
-      document.getElementById("btnCopyAppsScript").addEventListener("click", function () {
-              var ADMIN_PASS = "ld9geo";
-      var adminUnlocked = false;
-      function openAdminModal() {
-        document.getElementById("adminPassError").classList.add("hidden");
-        document.getElementById("inputAdminPassword").value = "";
-        document.getElementById("adminLockPane").classList.toggle("hidden", adminUnlocked);
-        document.getElementById("adminToolsPane").classList.toggle("hidden", !adminUnlocked);
-        document.getElementById("adminModal").classList.remove("hidden");
-        if (!adminUnlocked) setTimeout(function () { document.getElementById("inputAdminPassword").focus(); }, 30);
+      function openBackendModal() {
+        document.getElementById("backendModal").classList.remove("hidden");
       }
-      function closeAdminModal() { document.getElementById("adminModal").classList.add("hidden"); }
-      function tryUnlockAdmin() {
-        var val = document.getElementById("inputAdminPassword").value;
-        if (val === ADMIN_PASS) {
-          adminUnlocked = true;
-          document.getElementById("adminPassError").classList.add("hidden");
-          document.getElementById("adminLockPane").classList.add("hidden");
-          document.getElementById("adminToolsPane").classList.remove("hidden");
-        } else {
-          document.getElementById("adminPassError").classList.remove("hidden");
-        }
+      function closeBackendModal() {
+        document.getElementById("backendModal").classList.add("hidden");
       }
-      document.getElementById("btnOpenAdminModal").addEventListener("click", openAdminModal);
-      document.getElementById("btnCloseAdminModal").addEventListener("click", closeAdminModal);
-      document.getElementById("btnFooterCloseAdmin").addEventListener("click", closeAdminModal);
-      document.getElementById("adminModal").addEventListener("click", function (e) { if (e.target.id === "adminModal") closeAdminModal(); });
-      document.getElementById("btnUnlockAdmin").addEventListener("click", tryUnlockAdmin);
-      document.getElementById("inputAdminPassword").addEventListener("keydown", function (e) { if (e.key === "Enter") tryUnlockAdmin(); });
 
-        var ta = document.createElement("textarea"); ta.value = document.getElementById("appsScriptBox").textContent;
-        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta);
-        showToast("Copied Google Apps Script Code.gs!");
-      });
+      document.getElementById("btnOpenBackendModal").addEventListener
 
-      document.addEventListener("keydown", function (e) {
-        if (e.key === "Escape") {
-          if (!document.getElementById("guideModal").classList.contains("hidden")) closeGuideModal();
-          if (!document.getElementById("syncModal").classList.contains("hidden")) closeSyncModal();
-          if (!document.getElementById("backendModal").classList.contains("hidden")) closeBackendModal();
-          if (!document.getElementById("adminModal").classList.contains("hidden")) closeAdminModal();
-        }
-      });
 
       /* =====================================================================
          [JS 11] INITIAL RENDER & AUTO-SYNC
