@@ -1114,20 +1114,23 @@ function applyLiveSheetPayload(payload) {
       }
       var activeConfCol = examConfCol > -1 ? examConfCol : confCol;
       var skillRecs = {}, syncedStudents = [];
-var seenStudents = {};
-for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
-  var sRow = secData.rows[sr];
-  var stName = String(sRow[0] || "").trim();
-  if (!stName) continue;
-  if (stName.toLowerCase() === "syllabus" || seenStudents[stName.toLowerCase()]) {
-    break;
-  }
-  seenStudents[stName.toLowerCase()] = true;
-  skillRecs[stName] = {};
-  skillCols.forEach(function (cInfo) { skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]); });
-  var parsedConf = activeConfCol > -1 ? parseInt(sRow[activeConfCol], 10) : NaN;
-  syncedStudents.push({ name: stName, confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4 });
-}
+      var seenStudents = {};
+      for (var sr = headerRowIdx + 1; sr < secData.rows.length; sr++) {
+        var sRow = secData.rows[sr];
+        var stName = String(sRow[0] || "").trim();
+        if (!stName) continue;
+        if (stName.toLowerCase() === "syllabus" || seenStudents[stName.toLowerCase()]) {
+          break;
+        }
+        seenStudents[stName.toLowerCase()] = true;
+        skillRecs[stName] = {};
+        skillCols.forEach(function (cInfo) { skillRecs[stName][cInfo.name] = parseTruthyCell(sRow[cInfo.index]); });
+        var parsedConf = activeConfCol > -1 ? parseInt(sRow[activeConfCol], 10) : NaN;
+        syncedStudents.push({ name: stName, confidence: (parsedConf >= 1 && parsedConf <= 5) ? parsedConf : 4 });
+      }
+      if (syncedStudents.length > 0 && (secId === "skills" || secData.type === "skills_matrix")) appData.students = syncedStudents;
+      appData.sections[secId] = { sourceTab: secData.sourceTab || "Sheet1", items: skillCols.map(function (x) { return x.name; }), records: skillRecs };
+    }
   });
   if (payload.tutorials && typeof payload.tutorials === "object") {
     Object.keys(payload.tutorials).forEach(function (tk) {
@@ -1164,6 +1167,7 @@ function refreshStudentDropdown() {
     return '<option value="' + escapeHtml(s.name) + '"' + (s.name === ui.selectedStudent ? " selected" : "") + '>' + escapeHtml(s.name) + '</option>';
   }).join("");
 }
+
 
 
       /* =====================================================================
